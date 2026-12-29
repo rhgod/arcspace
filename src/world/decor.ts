@@ -23,7 +23,6 @@ function rug(): THREE.Mesh {
   });
   const mesh = kit.mesh({ castShadow: false });
   mesh.position.set(RUG.x, 0, RUG.z);
-  mesh.userData = { kind: 'rug' };
   return mesh;
 }
 

@@ -1,12 +1,17 @@
 import * as THREE from 'three';
 import { seats, type Seat } from '../layout';
-import type { Pose } from '../player';
+import type { ChairPose, Pose } from '../player';
 import { Character } from './character';
 import { PEOPLE } from './people';
 
 interface Member {
   character: Character;
   seat: Seat;
+}
+
+export interface Colleague {
+  name: string;
+  character: Character;
 }
 
 const PORTRAIT_SIZE = 256;
@@ -31,15 +36,28 @@ export class Cast {
     return this.members[this.selected].character;
   }
 
+  get playerIndex(): number {
+    return this.selected;
+  }
+
+  /** Koltukta oturan iş arkadaşı; koltuk boşsa `undefined`. */
+  occupant(seatId: string): Colleague | undefined {
+    const index = this.members.findIndex(({ seat }) => seat.id === seatId);
+    if (index < 0 || index === this.selected) return undefined;
+    return { name: PEOPLE[index].name, character: this.members[index].character };
+  }
+
   select(index: number): void {
     this.player.root.visible = true;
     this.selected = index;
   }
 
-  update(dt: number, pose: Pose): void {
+  /** `chair` verilirse oyuncu ayakta değil, o sandalyede oturur. */
+  update(dt: number, pose: Pose, chair: ChairPose | null = null): void {
     for (const { character, seat } of this.members) {
-      if (character === this.player) character.walk(dt, pose);
-      else character.sit(dt, seat);
+      if (character !== this.player) character.sit(dt, seat.chair);
+      else if (chair) character.sit(dt, chair);
+      else character.walk(dt, pose);
     }
   }
 

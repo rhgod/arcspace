@@ -25,13 +25,16 @@ export interface Vec3 {
 export const PLAYER_RADIUS = 0.24;
 const EPS = 1e-6;
 
+/** `r` yarıçaplı daire kutuya giriyor mu? */
+export function overlaps(x: number, z: number, r: number, o: Box): boolean {
+  const dx = x - clamp(x, o.minX, o.maxX);
+  const dz = z - clamp(z, o.minZ, o.maxZ);
+  return Math.hypot(dx, dz) < r - EPS;
+}
+
 export function isFree(x: number, z: number, r: number, boxes: Box[], b: Bounds): boolean {
   if (x < r - EPS || z < r - EPS || x > b.width - r + EPS || z > b.depth - r + EPS) return false;
-  return boxes.every((o) => {
-    const dx = x - clamp(x, o.minX, o.maxX);
-    const dz = z - clamp(z, o.minZ, o.maxZ);
-    return Math.hypot(dx, dz) >= r - EPS;
-  });
+  return !boxes.some((o) => overlaps(x, z, r, o));
 }
 
 /** Daireyi hareket ettirir; engellerden dışarı iterek duvar boyunca kaydırır. */

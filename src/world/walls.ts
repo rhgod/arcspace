@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import type * as THREE from 'three';
 import type { Box } from '../collision';
 import {
   DOOR,
@@ -14,8 +14,7 @@ import {
   WINDOW,
   WINDOW_BAYS,
 } from '../layout';
-import { COLOR, Kit, plane } from './kit';
-import { wallpaperTexture } from './textures';
+import { COLOR, Kit } from './kit';
 
 const { width: W, depth: D, height: H } = ROOM;
 const { sill: SILL, head: HEAD } = WINDOW;
@@ -23,7 +22,7 @@ const { sill: SILL, head: HEAD } = WINDOW;
 const T = 0.15;
 
 export function buildWalls(): THREE.Mesh[] {
-  return [shell(), wallFixtures(), tvPicture(), acousticPanels()];
+  return [shell(), wallFixtures(), acousticPanels()];
 }
 
 function shell(): THREE.Mesh {
@@ -74,12 +73,6 @@ function wallFixtures(): THREE.Mesh {
   kit.box([0.1, 0.1, 0.02], [W - 0.45, 1.45, 0.01], COLOR.dark);
   kit.soft([0.08, 0.08, 0.14], 0.02, [0.55, 2.55, D - 0.15], COLOR.white);
   return kit.mesh({ castShadow: false });
-}
-
-/** Açık televizyondaki manzara. */
-function tvPicture(): THREE.Mesh {
-  const material = new THREE.MeshBasicMaterial({ map: wallpaperTexture() });
-  return plane(TV.width - 0.08, TV.height - 0.08, material, [0.08, TV.y, TV.z], [0, Math.PI / 2, 0]);
 }
 
 /** Çıkıntının dibini saran süpürgelik. */

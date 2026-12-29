@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DESK, DESK_LAMPS, ROOM, STUB, WINDOW, WINDOW_BAYS, seats } from '../layout';
+import { ROOM, STUB, WINDOW, WINDOW_BAYS } from '../layout';
 
 const { width: W, depth: D } = ROOM;
 const SUN = new THREE.Vector3(W / 2 + 5, 6.2, -6);
@@ -7,7 +7,7 @@ const SUN_TARGET = new THREE.Vector3(W / 2, 0, 8);
 /** Çevre ışığı dolguyu üstlenince düz dolgudan geriye kalan pay. */
 const AMBIENT_AFTER_CAPTURE = 0.38;
 
-/** Pencerelerden giren alçak akşam güneşi, tavandan yumuşak dolgu ve masa lambaları. */
+/** Pencerelerden giren alçak akşam güneşi, tavandan yumuşak dolgu. */
 export class Lights {
   readonly root = new THREE.Group();
   private readonly ambient = new THREE.HemisphereLight('#fff9f1', '#efe4d6', 2.5);
@@ -26,7 +26,7 @@ export class Lights {
     fill.target.position.set(W / 2, 0, D / 2);
     fill.shadow.camera.far = 16;
 
-    this.root.add(this.ambient, sun, sun.target, sunShade(), fill, fill.target, ...lampLights());
+    this.root.add(this.ambient, sun, sun.target, sunShade(), fill, fill.target);
     this.shadows = [sun.shadow, fill.shadow];
   }
 
@@ -89,14 +89,4 @@ function sunShade(): THREE.Mesh {
 function rectangle<T extends THREE.Path>(path: T, x0: number, y0: number, x1: number, y1: number): T {
   path.moveTo(x0, y0).lineTo(x1, y0).lineTo(x1, y1).lineTo(x0, y1).closePath();
   return path;
-}
-
-function lampLights(): THREE.PointLight[] {
-  return seats()
-    .filter(({ id }) => DESK_LAMPS.includes(id))
-    .map(({ x, z }) => {
-      const light = new THREE.PointLight('#ffc27a', 1, 2.8);
-      light.position.set(x, DESK.height + 0.5, z);
-      return light;
-    });
 }

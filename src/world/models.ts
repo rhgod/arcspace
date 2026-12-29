@@ -5,8 +5,23 @@ import { COLOR, Kit, type Triple } from './kit';
 
 /** Eşya modelleri. Yerel eksen: oturan kişi -z yönüne bakar, masanın ayraç kenarı -z'dedir. */
 
-export type MonitorVariant = 'silver' | 'webcam' | 'plain';
-export type LaptopVariant = 'silver' | 'black';
+type MonitorVariant = 'silver' | 'webcam' | 'plain';
+type LaptopVariant = 'silver' | 'black';
+
+/** Bilgisayar ekranının gövdeye göre yeri ve ölçüsü. */
+export interface Screen {
+  width: number;
+  height: number;
+  position: Triple;
+  tilt: number;
+}
+export const MONITOR_SCREEN: Screen = { width: 0.58, height: 0.32, position: [0, 0.342, 0.019], tilt: 0 };
+export const LAPTOP_SCREEN: Screen = {
+  width: 0.306,
+  height: 0.182,
+  position: [0, 0.1178, -0.1352],
+  tilt: -0.28,
+};
 
 const SILVER = '#c3c5c8';
 const KEY = '#3a3c40';

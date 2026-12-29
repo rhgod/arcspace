@@ -18,7 +18,7 @@ export const SPAWN = { x: EAST - 1, z: SOUTH - 0.7, yaw: 0.5 };
 /** Seçim ekranında karakterin durduğu yer: halının üstü, arkasında ofis. */
 export const STAGE = { x: 5.1, z: 6.7, yaw: Math.PI - 0.25 };
 
-export interface Bench {
+interface Bench {
   id: string;
   cx: number;
   z0: number;
@@ -30,11 +30,14 @@ export interface Bench {
 const WALL_GAP = 0.02;
 const againstPartition = (cols: number) => SOUTH - WALL_GAP - cols * DESK.width;
 
+/** Doğu yarısındaki iki sıranın ortak ekseni; batıdaki A ve B gibi hizalıdırlar. */
+const EAST_BENCHES = EAST - 2.65;
+
 export const BENCHES: Bench[] = [
   { id: 'A', cx: 2.3, z0: againstPartition(4), cols: 4, poles: [2] },
   { id: 'B', cx: 2.3, z0: WALL_GAP, cols: 3, poles: [2] },
-  { id: 'C', cx: EAST - 3.6, z0: againstPartition(2), cols: 2, poles: [1] },
-  { id: 'D', cx: EAST - 2.65, z0: WALL_GAP, cols: 5, poles: [1, 4] },
+  { id: 'C', cx: EAST_BENCHES, z0: againstPartition(2), cols: 2, poles: [1] },
+  { id: 'D', cx: EAST_BENCHES, z0: WALL_GAP, cols: 5, poles: [1, 4] },
 ];
 
 export type ChairColor = 'green' | 'blue' | 'orange' | 'black';
@@ -42,7 +45,6 @@ const CHAIR_COLORS: ChairColor[] = ['green', 'black', 'blue', 'black', 'orange',
 
 export interface Seat {
   id: string;
-  bench: string;
   index: number;
   /** Masa merkezi ve oturanın baktığı yön. */
   x: number;
@@ -66,7 +68,6 @@ export function seats(): Seat[] {
     const yaw = (side * Math.PI) / 2; // batıdaki doğuya, doğudaki batıya bakar
     return {
       id: `${bench.id}${side < 0 ? 'W' : 'E'}${col + 1}`,
-      bench: bench.id,
       index,
       x: bench.cx + (side * DESK.depth) / 2,
       z,
@@ -223,11 +224,12 @@ export function ceilingHeightAt(x: number, z: number): number {
   return inCoffer ? ROOM.cofferHeight : ROOM.height;
 }
 
+/** Arkası görünmeyen, tavana kadar uzanan engeller. */
+export const TALL_WALLS: Box[] = [STUB, JUT, ...GREY_COLUMNS];
+
 export function colliders(): Box[] {
   return [
-    STUB,
-    JUT,
-    ...GREY_COLUMNS,
+    ...TALL_WALLS,
     ...BENCHES.map((bench) => ({
       minX: bench.cx - DESK.depth,
       maxX: bench.cx + DESK.depth,

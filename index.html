@@ -10,24 +10,42 @@
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'><path fill='%23bd4a42' d='M0 0h1v1H0z'/><path fill='%23cdbdb0' d='M1 0h1v1H1z'/><path fill='%233d849b' d='M0 1h1v1H0z'/><path fill='%23e58239' d='M1 1h1v1H1z'/></svg>"
     />
   </head>
-  <body>
+  <body class="loading">
     <canvas id="scene"></canvas>
+
     <main id="intro">
-      <div id="picker" role="radiogroup" aria-label="Karakterini seç"></div>
-      <div id="text">
-        <h1>arcspace</h1>
-        <p id="chosen">Karakterin: <strong id="name"></strong></p>
-        <p id="lead">
-          Ofiste dolaş. WASD ile yürü, Shift ile koş, fareyle etrafına bak. V ile POV ve 3. şahıs arasında
-          geç.
-        </p>
-        <button id="start" type="button">Ofise gir</button>
+      <h1>arcspace</h1>
+      <p id="lead">Ofis hazırlanıyor…</p>
+      <div id="options">
+        <div id="picker" role="radiogroup" aria-label="Karakterini seç"></div>
+        <ul id="keys">
+          <li><kbd>WASD</kbd> yürü</li>
+          <li><kbd>Shift</kbd> koş</li>
+          <li><kbd>E</kbd> ya da tık: kullan</li>
+          <li><kbd>V</kbd> bakış açısı</li>
+        </ul>
+        <label id="speed">Fare hızı <input type="range" min="0.4" max="2" step="0.1" /></label>
       </div>
+      <button id="start" type="button" disabled>Ofise gir</button>
     </main>
+
     <div id="hud">
-      <span><kbd>V</kbd> <span id="view">POV</span></span
-      ><span><kbd>WASD</kbd> yürü</span><span><kbd>Shift</kbd> koş</span><span><kbd>Esc</kbd> çık</span>
+      <div id="reticle"></div>
+      <p id="prompt" hidden><kbd>E</kbd> <span></span></p>
+      <p id="carry">Bırakmak için boş bir yere bak</p>
+      <p id="unlocked">Etrafına bakmak için sahneye tıkla</p>
+      <p id="speech" role="status" hidden></p>
+      <ul id="help">
+        <li class="walking"><kbd>WASD</kbd> yürü</li>
+        <li class="walking"><kbd>Shift</kbd> koş</li>
+        <li class="sitting"><kbd>WASD</kbd> kalk</li>
+        <li><kbd>V</kbd> <span id="view">POV</span></li>
+        <li><kbd>Esc</kbd> menü</li>
+        <li class="always"><kbd>H</kbd> tuşlar</li>
+      </ul>
     </div>
+
+    <div id="desktop" role="application" aria-label="Bilgisayar ekranı" hidden></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

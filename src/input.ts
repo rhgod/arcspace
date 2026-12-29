@@ -17,9 +17,16 @@ const MAX_PITCH = 1.3;
 export class Input {
   yaw = 0;
   pitch = 0;
+  /** Fare hızı çarpanı. */
+  sensitivity = 1;
   onToggleView = () => {};
+  onInteract = () => {};
+  onToggleHelp = () => {};
   onActiveChange = (_active: boolean) => {};
+  onLockChange = (_locked: boolean) => {};
   active = false;
+  /** Oyun sürüyor ama klavye ve fare ekrandaki bir pencerede. */
+  private suspended = false;
   private held = new Set<string>();
 
   constructor(private element: HTMLElement) {
@@ -28,17 +35,36 @@ export class Input {
     addEventListener('blur', () => this.held.clear());
     addEventListener('pointermove', this.onPointerMove);
     document.addEventListener('pointerlockchange', () => {
-      if (!this.locked) this.setActive(false);
+      this.onLockChange(this.locked);
+      if (!this.locked && !this.suspended) this.setActive(false);
     });
     // Tarayıcı Esc'ten hemen sonra kilidi reddeder; sahneye tıklanınca yeniden istenir.
     element.addEventListener('pointerdown', (e) => {
-      if (this.active && !this.locked && e.pointerType === 'mouse') void this.lockPointer();
+      if (!this.listening || e.pointerType !== 'mouse') return;
+      if (!this.locked) void this.lockPointer();
+      else if (e.button === 0) this.onInteract();
     });
   }
 
   start(): void {
     this.setActive(true);
     void this.lockPointer();
+  }
+
+  /** Fareyi serbest bırakır; `resume` çağrılana dek tuşlar oyuna gitmez. */
+  suspend(): void {
+    this.suspended = true;
+    this.held.clear();
+    if (this.locked) document.exitPointerLock();
+  }
+
+  resume(): void {
+    this.suspended = false;
+    void this.lockPointer();
+  }
+
+  private get listening(): boolean {
+    return this.active && !this.suspended;
   }
 
   get move(): { forward: number; right: number } {
@@ -63,6 +89,7 @@ export class Input {
       await this.element.requestPointerLock();
     } catch {
       // Kilit yoksa sürükleyerek bakış çalışmaya devam eder.
+      this.onLockChange(false);
     }
   }
 
@@ -74,13 +101,15 @@ export class Input {
   }
 
   private onKeyDown = (e: KeyboardEvent): void => {
-    if (!this.active) return;
+    if (!this.listening) return;
     // macOS, Cmd basılıyken bırakılan tuşlar için keyup göndermez.
     if (e.metaKey) this.held.clear();
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 
     if (e.code === 'Escape') this.setActive(false);
     else if (e.code === 'KeyV' && !e.repeat) this.onToggleView();
+    else if (e.code === 'KeyE' && !e.repeat) this.onInteract();
+    else if (e.code === 'KeyH' && !e.repeat) this.onToggleHelp();
     else if (e.code in MOVE_KEYS || e.key === 'Shift') {
       this.held.add(e.code);
       e.preventDefault();
@@ -92,8 +121,9 @@ export class Input {
   };
 
   private onPointerMove = (e: PointerEvent): void => {
-    if (!this.active || (!this.locked && e.buttons === 0)) return;
-    this.yaw -= e.movementX * SENSITIVITY;
-    this.pitch = clamp(this.pitch - e.movementY * SENSITIVITY, -MAX_PITCH, MAX_PITCH);
+    if (!this.listening || (!this.locked && e.buttons === 0)) return;
+    const speed = SENSITIVITY * this.sensitivity;
+    this.yaw -= e.movementX * speed;
+    this.pitch = clamp(this.pitch - e.movementY * speed, -MAX_PITCH, MAX_PITCH);
   };
 }

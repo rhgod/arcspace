@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import type { Seat } from '../layout';
-import type { Pose } from '../player';
+import { clamp, type Vec2 } from '../collision';
+import { shortestAngle, type ChairPose, type Pose } from '../player';
 import { contactShadow } from './atmosphere';
 import { THIGH, UPPER_ARM, forearm, shin, thigh, torso, upperArm } from './body';
 import { head } from './head';
@@ -20,6 +20,8 @@ const HEAD_SCALE = 1.12;
 /** Otururken kalça ekleminin yerden yüksekliği ve sırtlığa yaslanma payı. */
 const SEATED_HIP = 0.525;
 const SEATED_BACK = 0.09;
+const ATTENTION_SECONDS = 3;
+const MAX_HEAD_TURN = 1.2;
 
 /** Eklemli uzuv: `root` kalça ya da omuz, `joint` diz ya da dirsek. */
 interface Limb {
@@ -30,6 +32,8 @@ interface Limb {
 /** Yetişkin karakter; -z yönüne bakar, ayakları y=0'da. */
 export class Character {
   readonly root = new THREE.Group();
+  /** Sağ elinde eşya var; ön kolunu kaldırır. */
+  carrying = false;
   private readonly legs: Limb[] = [];
   private readonly arms: Limb[] = [];
   private readonly body = new THREE.Group();
@@ -38,6 +42,7 @@ export class Character {
   private phase = 0;
   private time = 0;
   private swing = 0;
+  private attention: { target: Vec2; left: number } | null = null;
 
   constructor(look: Look) {
     this.head = head(look);
@@ -78,6 +83,7 @@ export class Character {
       this.arms[i].root.rotation.set(-stride * 0.75, 0, side * 0.09);
       this.arms[i].joint.rotation.set(0.18 + this.swing * 0.7, 0, 0);
     });
+    if (this.carrying) this.holdOut();
     // Gövde, yere en çok uzanan ayak zemine değecek kadar alçalır.
     this.body.position.set(0, reach - HIP + this.breath, 0);
     this.body.rotation.x = -this.swing * 0.08;
@@ -85,7 +91,7 @@ export class Character {
   }
 
   /** Masasında oturur: ayakları yerde, elleri klavyede; arada başını çevirir. */
-  sit(dt: number, { chair }: Seat): void {
+  sit(dt: number, chair: ChairPose): void {
     this.root.position.set(chair.x, 0, chair.z);
     this.root.rotation.y = chair.yaw;
     this.shadow.visible = false; // sandalyenin gölgesi yeter
@@ -101,8 +107,30 @@ export class Character {
       // Bilek içe döner: avuçlar klavyeye bakar.
       this.arms[i].joint.rotation.set(0.56 + typing, side * 1.35, -side * 0.16);
     });
+    if (this.carrying) this.holdOut();
     const glance = Math.max(0, Math.sin(this.time * 0.35) - 0.6) * 1.1;
-    this.head.rotation.set(-0.1, glance * Math.sin(this.time * 0.11), 0);
+    const turn = this.attentionAngle(dt, chair) ?? glance * Math.sin(this.time * 0.11);
+    const { rotation } = this.head;
+    rotation.set(-0.1, rotation.y + (turn - rotation.y) * Math.min(1, dt * 6), 0);
+  }
+
+  /** Otururken birkaç saniye verilen noktaya bakar. */
+  lookAt(target: Vec2): void {
+    this.attention = { target: { ...target }, left: ATTENTION_SECONDS };
+  }
+
+  private attentionAngle(dt: number, chair: ChairPose): number | null {
+    if (!this.attention) return null;
+    const { target } = this.attention;
+    this.attention.left -= dt;
+    if (this.attention.left <= 0) this.attention = null;
+    const toTarget = Math.atan2(chair.x - target.x, chair.z - target.z);
+    return clamp(shortestAngle(chair.yaw, toTarget), -MAX_HEAD_TURN, MAX_HEAD_TURN);
+  }
+
+  private holdOut(): void {
+    this.arms[1].root.rotation.set(0.15, 0, 0.06);
+    this.arms[1].joint.rotation.set(1.4, 0, 0);
   }
 
   private get breath(): number {

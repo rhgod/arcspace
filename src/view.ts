@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { clampCamera, type Vec2 } from './collision';
+import type { Ray } from './aim';
+import { clampCamera, type Vec3 } from './collision';
 import type { Input } from './input';
 import type { Pose } from './player';
 import { ROOM, colliders } from './layout';
 
-const EYE_HEIGHT = 1.62;
 const FOLLOW_DISTANCE = 2.7;
 /** 3. şahıs kamerasının karaktere göre yönü: biraz sağdan ve yukarıdan, önü kapanmasın. */
 const FOLLOW_DIRECTION = new THREE.Vector3(0.2, 0.1, 1).normalize();
@@ -17,11 +17,24 @@ const WALK_FOV = 70;
 /** Seçim ekranında karaktere önden bakan kamera. */
 const SHOWCASE = { fov: 36, distance: 3.1, height: 1.22, lookAt: 0.9 };
 
-/** POV, 3. şahıs ve karakter seçim kamerası. */
+/** Bilgisayar ekranının tam karşısına geçen kamera; ekran, pencerenin `fill` kadarını kaplar. */
+const SCREEN = { fov: 40, fill: { width: 0.94, height: 0.88 } };
+/** Oturma, kalkma ve ekrana yaklaşma süresi (s). */
+const GLIDE_SECONDS = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.55;
+
+interface Shot {
+  position: THREE.Vector3;
+  quaternion: THREE.Quaternion;
+  fov: number;
+}
+
+/** POV, 3. şahıs, bilgisayar ekranı ve karakter seçim kamerası. */
 export class View {
   readonly camera = new THREE.PerspectiveCamera(WALK_FOV, 1, 0.05, 60);
   thirdPerson = false;
   private distance = 0;
+  private from: Shot | null = null;
+  private glided = 0;
   private boxes = colliders();
 
   constructor() {
@@ -54,18 +67,75 @@ export class View {
     this.camera.rotation.set(pitch, facing + Math.PI + aside, 0);
   }
 
+  /** Kamerayı bulunduğu yerden bir sonraki bakışa yumuşak geçirir. */
+  glide(): void {
+    const { position, quaternion, fov } = this.camera;
+    this.from = { position: position.clone(), quaternion: quaternion.clone(), fov };
+    this.glided = 0;
+  }
+
+  /** Ekranın ortasından ileri giden bakış ışını. */
+  get ray(): Ray {
+    return {
+      origin: this.camera.position,
+      direction: new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion),
+    };
+  }
+
+  get gliding(): boolean {
+    return this.from !== null;
+  }
+
+  /** Bilgisayar ekranına tam karşıdan bakar. */
+  focus(dt: number, display: THREE.Mesh): void {
+    this.setFov(SCREEN.fov);
+    const slope = Math.tan(THREE.MathUtils.degToRad(SCREEN.fov / 2)) * 2;
+    const distance = this.framedHeight(display) / slope;
+    display.getWorldQuaternion(this.camera.quaternion);
+    display.getWorldPosition(this.camera.position);
+    this.camera.translateZ(distance);
+    this.settle(dt);
+  }
+
+  /** `focus` bitince ekranın, `height` yüksekliğindeki pencerede kapladığı yer. */
+  frameOf(display: THREE.Mesh, height: number): { width: number; height: number } {
+    const scale = height / this.framedHeight(display);
+    return { width: display.scale.x * scale, height: display.scale.y * scale };
+  }
+
+  /** Ekranın hizasında kameraya sığan yükseklik (m). */
+  private framedHeight({ scale }: THREE.Mesh): number {
+    const { width, height } = SCREEN.fill;
+    return Math.max(scale.y / height, scale.x / width / this.camera.aspect);
+  }
+
+  private settle(dt: number): void {
+    if (!this.from) return;
+    this.glided += dt;
+    const { position, quaternion, fov } = this.from;
+    const t =
+      this.glided < GLIDE_SECONDS ? THREE.MathUtils.smootherstep(this.glided / GLIDE_SECONDS, 0, 1) : 1;
+    this.camera.position.lerpVectors(position, this.camera.position.clone(), t);
+    this.camera.quaternion.slerpQuaternions(quaternion, this.camera.quaternion.clone(), t);
+    this.setFov(THREE.MathUtils.lerp(fov, this.camera.fov, t));
+    if (t === 1) this.from = null;
+  }
+
   private setFov(fov: number): void {
     if (this.camera.fov === fov) return;
     this.camera.fov = fov;
     this.camera.updateProjectionMatrix();
   }
 
-  update(dt: number, input: Input, target: Vec2): void {
+  update(dt: number, input: Input, eye: Vec3): void {
     this.setFov(WALK_FOV);
     this.camera.rotation.set(input.pitch, input.yaw, 0);
-    this.camera.position.set(target.x, EYE_HEIGHT, target.z);
-    if (!this.thirdPerson) return;
+    this.camera.position.set(eye.x, eye.y, eye.z);
+    if (this.thirdPerson) this.follow(dt);
+    this.settle(dt);
+  }
 
+  private follow(dt: number): void {
     const back = FOLLOW_DIRECTION.clone().applyEuler(this.camera.rotation);
     const free = clampCamera(this.camera.position, back, FOLLOW_DISTANCE, this.boxes, ROOM, WALL_MARGIN);
     // Engel çıkınca hemen yaklaş, açılınca yumuşak uzaklaş.

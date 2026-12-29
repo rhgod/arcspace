@@ -12,7 +12,7 @@ export interface Look {
   watch?: boolean;
 }
 
-export interface Person {
+interface Person {
   id: string;
   name: string;
   /** Seçilmediğinde oturduğu koltuk (`layout.ts`). */

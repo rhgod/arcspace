@@ -1,0 +1,338 @@
+/* Bilgisayar ekranı: monitörün tam üstüne oturur; pencere başlıkları akustik panel renklerinde */
+#desktop {
+  --ink: #2b211c;
+  --paper: #fbf8f3;
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: #6d8396 center / cover;
+  color: var(--ink);
+  color-scheme: light;
+  font-size: 15px;
+  animation: wake 0.25s ease-out;
+}
+@keyframes wake {
+  from {
+    opacity: 0;
+  }
+}
+#desktop button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+#desktop :focus-visible {
+  outline: 3px solid #ffc766;
+  outline-offset: 2px;
+}
+#desktop svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#desktop.locked > :not(.login) {
+  visibility: hidden;
+}
+
+#desktop .area {
+  position: relative;
+  overflow: hidden;
+}
+#desktop nav {
+  display: inline-grid;
+  gap: 10px;
+  padding: 18px;
+}
+#desktop nav button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 92px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: #fff;
+  font-weight: 600;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.75);
+}
+#desktop nav button:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+#desktop .tile {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px rgb(20 14 10 / 0.35);
+}
+#desktop .tile svg {
+  width: 30px;
+}
+
+#desktop footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+  background: rgb(43 33 28 / 0.9);
+  color: #fff;
+}
+#desktop .running {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+#desktop .running button {
+  padding: 7px 14px;
+  border: 0;
+  border-bottom: 3px solid var(--panel);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.1);
+}
+#desktop .running button:hover,
+#desktop .running [aria-pressed='true'] {
+  background: rgb(255 255 255 / 0.24);
+}
+#desktop time {
+  font-variant-numeric: tabular-nums;
+}
+#desktop .leave {
+  padding: 7px 10px 7px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.1);
+}
+#desktop .leave:hover {
+  background: rgb(255 255 255 / 0.24);
+}
+
+#desktop .window {
+  position: absolute;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 14px 40px rgb(20 14 10 / 0.45);
+}
+#desktop .window:focus-visible {
+  outline: none;
+}
+#desktop .window header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px 6px 16px;
+  background: color-mix(in srgb, var(--panel) 82%, #000);
+  color: #fff;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+#desktop .window header:active {
+  cursor: grabbing;
+}
+#desktop .window h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+#desktop .window header button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+}
+#desktop .window header button:hover {
+  background: rgb(255 255 255 / 0.25);
+}
+#desktop .window header svg {
+  width: 18px;
+}
+#desktop .content {
+  overflow: auto;
+}
+#desktop .content p {
+  color: #6b5c52;
+}
+
+#desktop .login {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  background: rgb(43 33 28 / 0.55);
+  color: #fff;
+}
+#desktop .login img {
+  width: 128px;
+  border-radius: 24px;
+}
+#desktop .login h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+}
+#desktop .enter {
+  padding: 11px 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffc766;
+  color: #2e1d14;
+  font-weight: 600;
+}
+#desktop .enter:hover {
+  background: #ffd58a;
+}
+
+/* Uygulamalar */
+#desktop .notes {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+}
+#desktop .notes textarea {
+  padding: 16px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.6;
+}
+#desktop .note-status {
+  padding: 6px 16px 10px;
+  font-size: 13px;
+}
+#desktop .plan {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 8px;
+  height: 100%;
+  padding: 12px;
+}
+#desktop .plan svg {
+  width: 100%;
+  height: 100%;
+  stroke: none;
+}
+#desktop .plan .room {
+  fill: #ead9c0;
+  stroke: var(--ink);
+  stroke-width: 8;
+}
+#desktop .plan .rug {
+  fill: #d9b7ae;
+}
+#desktop .plan .wall {
+  fill: var(--ink);
+}
+#desktop .plan .door {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+#desktop .plan .plant {
+  fill: #6f9a4d;
+}
+#desktop .plan .bench {
+  fill: #cf9f63;
+}
+#desktop .plan .free {
+  fill: #fff;
+}
+#desktop .plan .busy {
+  fill: #2f7090;
+}
+#desktop .plan .you {
+  fill: #c8323f;
+}
+#desktop .plan text {
+  fill: var(--ink);
+  font-size: 30px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+#desktop .plan .name {
+  font-size: 26px;
+  font-weight: 700;
+}
+#desktop .plan i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin: 0 6px 0 10px;
+  border: 1px solid #8b7a6d;
+  border-radius: 50%;
+  background: #fff;
+}
+#desktop .plan i.you {
+  background: #c8323f;
+}
+#desktop .plan i.busy {
+  background: #2f7090;
+}
+#desktop .settings {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+#desktop h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+#desktop .choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+#desktop .choices label {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#desktop .choices label:has(:checked) {
+  box-shadow: 0 0 0 4px #a5364a;
+}
+#desktop .choices label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+}
+#desktop .choices input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#desktop .choices img {
+  display: block;
+  width: 100%;
+}
+#desktop .plain {
+  justify-self: start;
+  padding: 9px 16px;
+  border: 1px solid #b9a898;
+  border-radius: 8px;
+  background: none;
+}
+#desktop .plain:hover {
+  background: #efe5d8;
+}

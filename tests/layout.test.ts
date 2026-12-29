@@ -17,7 +17,7 @@ import { PLAYER_RADIUS, isFree } from '../src/collision';
 
 describe('yerleşim', () => {
   it('masalarda doğru sayıda kişi var', () => {
-    const count = (id: string) => seats().filter((s) => s.bench === id).length;
+    const count = (id: string) => seats().filter((s) => s.id.startsWith(id)).length;
     expect(BENCHES.map((b) => [b.id, count(b.id)])).toEqual([
       ['A', 8],
       ['B', 6],
@@ -32,6 +32,12 @@ describe('yerleşim', () => {
       expect(gap, b.id).toBeGreaterThanOrEqual(0);
       expect(gap, b.id).toBeLessThan(0.05);
     }
+  });
+
+  it('arka arkaya duran sıralar aynı hizada: A ile B, C ile D', () => {
+    const [a, b, c, d] = BENCHES.map(({ cx }) => cx);
+    expect(a).toBe(b);
+    expect(c).toBe(d);
   });
 
   it('doğu duvarında 3 kapı var, yalnızca güneydeki karanlık', () => {
