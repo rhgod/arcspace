@@ -1,10 +1,10 @@
 # Ofis odası – ilk sürüm tasarımı
 
-**Amaç:** Gerçek ofisin bir odasını tarayıcıda gezmek (görsel stil: [painterly & cozy](../../art-style.md)); ileride eşyalarla etkileşim eklenecek.
+**Amaç:** Gerçek ofisin bir odasını tarayıcıda gezmek (görsel stil: [yarı gerçekçi ve sıcak](../../art-style.md)); ileride eşyalarla etkileşim eklenecek.
 
 **Hedefler:** WASD/Shift + fare, `V` ile POV ↔ 3. şahıs, duvar/mobilya çarpışması, GitHub Pages yayını.
 **Hedef dışı:** eşya etkileşimi, başka odalar, dokunmatik kontrol, mobil optimizasyon.
-**Gizlilik:** repo ve site herkese açık. Fotoğraflar, şirket adı/logosu, ekran içerikleri ve kişisel eşyalar eklenmez.
+**Gizlilik:** repo ve site herkese açık. Fotoğraflar, şirket adı/logosu, ekran içerikleri ve kişisel eşyalar eklenmez. Karakterler kişinin kendi isteğiyle ve onayladığı adla, stilize olarak eklenir.
 
 ## Yaklaşımlar
 1. **Koddan modelleme – seçildi.** Küçük dosya, ölçü düzeltmek kolay, her eşya ayrı nesne.

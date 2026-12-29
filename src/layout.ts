@@ -15,6 +15,9 @@ export const DESK = { width: 1.4, depth: 0.75, height: 0.75 };
 /** Başlangıç: cam kapının hemen içi, odaya bakış. */
 export const SPAWN = { x: EAST - 1, z: SOUTH - 0.7, yaw: 0.5 };
 
+/** Seçim ekranında karakterin durduğu yer: halının üstü, arkasında ofis. */
+export const STAGE = { x: 5.1, z: 6.7, yaw: Math.PI - 0.25 };
+
 export interface Bench {
   id: string;
   cx: number;
@@ -200,13 +203,14 @@ export const PICTURES = [
 ];
 /** Denizlikteki küçük saksıların x konumları. */
 export const SILL_PLANTS = [0.6, 1.9, 3.6, 4.6, 6.2, 7.5, 9.1];
+/** Cam kenarındaki masanın arkasında, denizlikte duran kask. */
+export const SILL_HELMET = { x: 6.6, z: 0.17 };
 export const COAT_RACK = { x: EAST - 0.55, z: 1.95 };
 export const FLOOR_BACKPACK = { x: EAST - 0.48, z: 4.4, yaw: 1.3 };
 
 /** Ekipman yerine tek bir eşyanın durduğu masalar. */
-export const DESK_DECOR: Record<string, 'backpack' | 'helmet' | 'bag'> = {
+export const DESK_DECOR: Record<string, 'backpack' | 'bag'> = {
   AW3: 'backpack',
-  DW1: 'helmet',
   CE2: 'bag',
 };
 

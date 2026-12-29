@@ -1,18 +1,19 @@
 import * as THREE from 'three';
 import './style.css';
-import { PaintedCanvas } from './canvas';
 import { Input } from './input';
-import { SPAWN } from './layout';
-import { Player } from './player';
+import { SPAWN, STAGE } from './layout';
+import { TILE_COLORS, buildPicker } from './picker';
+import { Picture } from './picture';
+import { Player, type Pose } from './player';
+import { AutoQuality } from './quality';
 import { View } from './view';
-import { Character } from './world/character';
+import { Cast } from './world/cast';
 import { buildFurniture } from './world/furniture';
 import { Lights } from './world/lights';
 import { buildRoom } from './world/room';
 
-const MAX_PIXEL_RATIO = 1.5;
-/** Boya filtresinin maliyeti pikselle artar; bu sınır zayıf ekran kartlarında da akıcılığı korur. */
-const MAX_PIXELS = 1.45e6;
+const MAX_PIXEL_RATIO = 2;
+const ON_STAGE: Pose = { position: STAGE, facing: STAGE.yaw, speed: 0 };
 const MAX_FRAME_SECONDS = 0.05; // sekme arkadan dönünce oyuncu sıçramasın
 
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!;
@@ -24,6 +25,7 @@ function createRenderer(): THREE.WebGLRenderer | null {
   try {
     const renderer = new THREE.WebGLRenderer({ canvas });
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.VSMShadowMap; // kumlanmayan, yumuşak kenarlı gölge
     return renderer;
   } catch {
     return null;
@@ -33,7 +35,7 @@ function createRenderer(): THREE.WebGLRenderer | null {
 function run(renderer: THREE.WebGLRenderer): void {
   const player = new Player();
   const view = new View();
-  const character = new Character();
+  const cast = new Cast();
   const lights = new Lights();
 
   const input = new Input(canvas);
@@ -51,16 +53,19 @@ function run(renderer: THREE.WebGLRenderer): void {
   });
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#ffd9a0');
-  scene.add(buildRoom(), buildFurniture(), lights.root, character.root);
+  scene.background = new THREE.Color('#ffe9cc');
+  scene.add(buildRoom(), buildFurniture(), lights.root);
+  lights.captureRoom(renderer, scene);
+  scene.add(cast.root);
 
-  const painting = new PaintedCanvas(renderer);
+  const picture = new Picture(renderer);
+  buildPicker(cast.portraits(renderer, scene.environment, TILE_COLORS), (index) => {
+    cast.select(index);
+    lights.refresh();
+  });
+  const quality = new AutoQuality();
   const resize = () => {
-    painting.resize(
-      innerWidth,
-      innerHeight,
-      Math.min(devicePixelRatio, MAX_PIXEL_RATIO, Math.sqrt(MAX_PIXELS / (innerWidth * innerHeight))),
-    );
+    picture.resize(innerWidth, innerHeight, Math.min(devicePixelRatio, MAX_PIXEL_RATIO), quality.current);
     view.resize(innerWidth, innerHeight);
   };
   addEventListener('resize', resize);
@@ -69,22 +74,28 @@ function run(renderer: THREE.WebGLRenderer): void {
   const timer = new THREE.Timer();
   renderer.setAnimationLoop((now) => {
     timer.update(now);
+    if (quality.record(timer.getDelta())) resize();
     const dt = Math.min(timer.getDelta(), MAX_FRAME_SECONDS);
     player.update(dt, input);
-    view.update(dt, input, player.position);
-    character.update(dt, player);
-    if (character.root.visible !== view.showsCharacter) {
-      character.root.visible = view.showsCharacter;
+    if (input.active) view.update(dt, input, player.position);
+    else view.showcase(ON_STAGE);
+    cast.update(dt, input.active ? player : ON_STAGE);
+    const { root } = cast.player;
+    const visible = !input.active || view.showsCharacter;
+    if (root.visible !== visible) {
+      root.visible = visible;
       lights.refresh();
-    } else if (character.root.visible) {
+    } else if (visible) {
       lights.update();
     }
-    painting.render(scene, view.camera);
+    picture.render(scene, view.camera);
   });
 
   // Tarayıcı konsolundan belirli bir noktaya gidip bakmak için.
   if (import.meta.env.DEV)
-    Object.assign(window, { arcspace: { player, view, input, character, scene, renderer, painting } });
+    Object.assign(window, {
+      arcspace: { player, view, input, cast, scene, renderer, picture, quality, lights },
+    });
 }
 
 const renderer = createRenderer();

@@ -4,7 +4,6 @@ import { buildCeiling } from './ceiling';
 import { buildDecor } from './decor';
 import { buildGlazing } from './glazing';
 import { COLOR, Kit, plane } from './kit';
-import { painted } from './paint';
 import { plankTexture } from './textures';
 import { buildWalls } from './walls';
 
@@ -29,7 +28,7 @@ function floor(): THREE.Mesh {
   const m = plane(
     W,
     D,
-    painted(new THREE.MeshLambertMaterial({ map })),
+    new THREE.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 0.6, roughness: 0.42 }),
     [W / 2, 0, D / 2],
     [-Math.PI / 2, 0, 0],
   );
@@ -45,12 +44,12 @@ function outside(): THREE.Mesh {
     kit.block(
       [3.4, h, 3],
       [-9 + i * 3.8, h / 2 - 3, -14 - rand(i + 20) * 6],
-      ['#d99a7c', '#e8bd92', '#c08a86'][i % 3],
+      ['#c9b7a2', '#d8cbb8', '#b3a59a'][i % 3],
     );
   }
   const z = D + 0.1;
   kit
-    .block([W + 6, 0.05, 5], [W / 2, -0.03, z + 2.5], '#b57a4c')
+    .block([W + 6, 0.05, 5], [W / 2, -0.03, z + 2.5], '#9a7a58')
     .block([W + 6, H, 0.1], [W / 2, H / 2, z + 5], COLOR.wall)
     .block([W + 6, 0.05, 5], [W / 2, H + 0.03, z + 2.5], COLOR.ceiling);
   for (const x of [-3, W + 3]) kit.block([0.1, H, 5], [x, H / 2, z + 2.5], COLOR.wall);

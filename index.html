@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>arcspace</title>
-    <meta name="description" content="Tarayıcıda gezilen, suluboya sıcaklığında bir ofis." />
+    <meta name="description" content="Tarayıcıda gezilen, sıcak ve gerçekçi bir ofis." />
     <link
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'><path fill='%23bd4a42' d='M0 0h1v1H0z'/><path fill='%23cdbdb0' d='M1 0h1v1H1z'/><path fill='%233d849b' d='M0 1h1v1H0z'/><path fill='%23e58239' d='M1 1h1v1H1z'/></svg>"
@@ -13,14 +13,10 @@
   <body>
     <canvas id="scene"></canvas>
     <main id="intro">
-      <div class="tile m"></div>
-      <div class="tile g second"></div>
-      <div class="tile g"></div>
-      <div class="tile o second"></div>
-      <div class="tile b"></div>
-      <div class="tile g second"></div>
+      <div id="picker" role="radiogroup" aria-label="Karakterini seç"></div>
       <div id="text">
         <h1>arcspace</h1>
+        <p id="chosen">Karakterin: <strong id="name"></strong></p>
         <p id="lead">
           Ofiste dolaş. WASD ile yürü, Shift ile koş, fareyle etrafına bak. V ile POV ve 3. şahıs arasında
           geç.

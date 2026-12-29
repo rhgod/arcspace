@@ -6,8 +6,15 @@ const WALK_SPEED = 2;
 const RUN_SPEED = 4;
 const RESPONSE = 12; // hızlanma ve dönüşün hedefe yaklaşma oranı (1/s)
 
+/** Karakterin durduğu yer, baktığı yön ve hızı (m/s). */
+export interface Pose {
+  position: Vec2;
+  facing: number;
+  speed: number;
+}
+
 /** Oyuncunun konumu ve yönü; görselden bağımsızdır. */
-export class Player {
+export class Player implements Pose {
   position: Vec2 = { x: SPAWN.x, z: SPAWN.z };
   facing = SPAWN.yaw;
   /** Son karedeki gerçek hız; duvara yürürken sıfıra iner. */

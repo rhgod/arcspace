@@ -4,30 +4,42 @@ import { DESK, DESK_LAMPS, ROOM, STUB, WINDOW, WINDOW_BAYS, seats } from '../lay
 const { width: W, depth: D } = ROOM;
 const SUN = new THREE.Vector3(W / 2 + 5, 6.2, -6);
 const SUN_TARGET = new THREE.Vector3(W / 2, 0, 8);
-export const SUN_DIRECTION = SUN_TARGET.clone().sub(SUN);
+/** Çevre ışığı dolguyu üstlenince düz dolgudan geriye kalan pay. */
+const AMBIENT_AFTER_CAPTURE = 0.38;
 
 /** Pencerelerden giren alçak akşam güneşi, tavandan yumuşak dolgu ve masa lambaları. */
 export class Lights {
   readonly root = new THREE.Group();
+  private readonly ambient = new THREE.HemisphereLight('#fff9f1', '#efe4d6', 2.5);
   private readonly shadows: THREE.DirectionalLightShadow[];
   private next = 0;
 
   constructor() {
-    const sun = shadowLight('#ffb866', 7);
+    const sun = shadowLight('#ffd3a0', 4.4, 2048);
     // Gölge alanı cam bölmenin arkasındaki koridoru da kaplar; dışında kalan yüzey güneş alırdı.
     sun.position.copy(SUN);
     sun.target.position.copy(SUN_TARGET);
     sun.shadow.camera.far = 30;
 
-    const fill = shadowLight('#ffeacb', 1.1);
+    const fill = shadowLight('#fff3e2', 0.8, 1024);
     fill.position.set(W / 2 - 1.5, 11, D / 2 + 3);
     fill.target.position.set(W / 2, 0, D / 2);
     fill.shadow.camera.far = 16;
 
-    // Yerden yansıyan ışık hafif eflatun: gölgeler sıcak güneşle karşıtlık kurar.
-    const bounce = new THREE.HemisphereLight('#fff2e4', '#ead2cb', 2.75);
-    this.root.add(bounce, sun, sun.target, sunShade(), fill, fill.target, ...lampLights());
+    this.root.add(this.ambient, sun, sun.target, sunShade(), fill, fill.target, ...lampLights());
     this.shadows = [sun.shadow, fill.shadow];
+  }
+
+  /**
+   * Odanın kendisini çevre ışığına çevirir: duvar ve zeminin rengi eşyaya yansır, parlak yüzeyler
+   * gerçek pencereleri ve lambaları gösterir. Oda durağan olduğu için bir kez yapılır.
+   */
+  captureRoom(renderer: THREE.WebGLRenderer, scene: THREE.Scene): void {
+    const generator = new THREE.PMREMGenerator(renderer);
+    const position = new THREE.Vector3(W / 2, 1.5, D / 2);
+    scene.environment = generator.fromScene(scene, 0, 0.05, 40, { position }).texture;
+    generator.dispose();
+    this.ambient.intensity *= AMBIENT_AFTER_CAPTURE;
   }
 
   /** Oda durağan; gölgeler yalnızca karakter için, her karede bir ışık sırayla yenilenir. */
@@ -42,12 +54,12 @@ export class Lights {
   }
 }
 
-function shadowLight(color: string, intensity: number): THREE.DirectionalLight {
+function shadowLight(color: string, intensity: number, resolution: number): THREE.DirectionalLight {
   const light = new THREE.DirectionalLight(color, intensity);
   light.castShadow = true;
   light.shadow.autoUpdate = false;
   light.shadow.needsUpdate = true;
-  light.shadow.mapSize.set(2048, 2048);
+  light.shadow.mapSize.set(resolution, resolution);
   light.shadow.normalBias = 0.03;
   light.shadow.radius = 4;
   Object.assign(light.shadow.camera, { left: -12, right: 12, top: 9, bottom: -9, near: 1 });
@@ -83,7 +95,7 @@ function lampLights(): THREE.PointLight[] {
   return seats()
     .filter(({ id }) => DESK_LAMPS.includes(id))
     .map(({ x, z }) => {
-      const light = new THREE.PointLight('#ffb050', 1.6, 3.2);
+      const light = new THREE.PointLight('#ffc27a', 1, 2.8);
       light.position.set(x, DESK.height + 0.5, z);
       return light;
     });

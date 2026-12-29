@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { AIR_CONDITIONERS, COFFERS, ROOM, TILE, VENTS } from '../layout';
 import { COLOR, Kit, glow, plane, type Triple } from './kit';
-import { painted } from './paint';
 import { ceilingTileTexture } from './textures';
 
 type Coffer = (typeof COFFERS)[number];
@@ -10,7 +9,7 @@ const { width: W, depth: D, height: H, cofferHeight: CH } = ROOM;
 const FACE_DOWN: Triple = [Math.PI / 2, 0, 0];
 
 export function buildCeiling(): THREE.Object3D[] {
-  const lamp = glow('#ffe7bd');
+  const lamp = glow('#fff3df', 1.5);
   const tile = ceilingTileTexture();
   return [
     plasterboard(),
@@ -54,9 +53,7 @@ function rectangle<T extends THREE.Path>(path: T, x: number, y: number, w: numbe
 function cofferTiles({ x, z, nx, nz }: Coffer, tile: THREE.Texture): THREE.Mesh {
   const map = tile.clone();
   map.repeat.set(nx, nz);
-  const material = painted(
-    new THREE.MeshLambertMaterial({ map, emissive: '#ffd9a0', emissiveMap: map, emissiveIntensity: 0.18 }),
-  );
+  const material = new THREE.MeshStandardMaterial({ map, roughness: 0.95 });
   const w = nx * TILE;
   const d = nz * TILE;
   return plane(w, d, material, [x + w / 2, CH, z + d / 2], FACE_DOWN);

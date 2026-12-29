@@ -19,7 +19,7 @@ export class Input {
   pitch = 0;
   onToggleView = () => {};
   onActiveChange = (_active: boolean) => {};
-  private active = false;
+  active = false;
   private held = new Set<string>();
 
   constructor(private element: HTMLElement) {

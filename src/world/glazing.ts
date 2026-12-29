@@ -6,10 +6,11 @@ import { blindTexture, frostedWaveTexture } from './textures';
 const { width: W, depth: D, height: H } = ROOM;
 const { sill: SILL, head: HEAD } = WINDOW;
 
-const glass = new THREE.MeshLambertMaterial({
-  color: '#ffe3b5',
+const glass = new THREE.MeshStandardMaterial({
+  color: '#dfe8e6',
+  roughness: 0.05,
   transparent: true,
-  opacity: 0.16,
+  opacity: 0.14,
   depthWrite: false,
   side: THREE.DoubleSide,
 });
@@ -22,7 +23,8 @@ export function buildGlazing(): THREE.Object3D[] {
 function windows(): THREE.Object3D[] {
   const frame = new Kit();
   const out: THREE.Object3D[] = [];
-  const blindMat = new THREE.MeshBasicMaterial({ map: blindTexture(), side: THREE.DoubleSide });
+  const blindMat = glow('#fffaf0', 1.35); // arkasından güneş vuran kumaş
+  blindMat.map = blindTexture();
   const h = HEAD - SILL;
   for (const { x0: a, x1: b, blind } of WINDOW_BAYS) {
     const w = b - a;
@@ -61,10 +63,9 @@ function glassPartition(): THREE.Object3D[] {
     kit.cyl(0.012, 0.012, 0.07, [ENTRANCE.x0 + 0.14, y, z - 0.03], COLOR.metal, [Math.PI / 2, 0, 0]);
   out.push(kit.mesh({ castShadow: false }));
 
-  const frosted = new THREE.MeshLambertMaterial({
+  const frosted = new THREE.MeshStandardMaterial({
     map: frostedWaveTexture(),
-    emissive: '#ffd9a0',
-    emissiveIntensity: 0.12,
+    roughness: 0.5,
     side: THREE.DoubleSide,
   });
   const lower = plane(end, rail, frosted, [end / 2, rail / 2, z], [0, Math.PI, 0]);
@@ -92,7 +93,7 @@ function doors(): THREE.Object3D[] {
       plane(
         w - 0.1,
         h - 0.1,
-        glow(d.lit ? '#f8e3b2' : '#5a4540'),
+        glow(d.lit ? '#efe6d3' : '#3b3c3e'),
         [W + 0.01, h / 2, d.z],
         [0, -Math.PI / 2, 0],
       ),

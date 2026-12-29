@@ -19,7 +19,7 @@ body {
   touch-action: none;
 }
 
-/* Başlık kartı: ofisteki akustik panel ızgarası */
+/* Başlık kartı: ofisteki akustik panel ızgarası; her karakter bir panel */
 #intro {
   position: fixed;
   left: clamp(16px, 6vw, 80px);
@@ -30,29 +30,59 @@ body {
   border-radius: 24px;
   background: #3a2820;
   box-shadow: 0 18px 50px rgb(40 18 10 / 0.45);
-  grid-template-columns: repeat(2, 80px) minmax(0, 300px);
+  grid-template-columns: auto minmax(0, 290px);
   max-width: calc(100vw - 32px);
   color: #fff;
 }
-.tile {
-  min-height: 80px;
+#picker {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, 104px);
+  grid-auto-rows: 104px;
+  align-content: start;
+}
+#picker > * {
+  position: relative;
   border-radius: 14px;
+  overflow: hidden;
 }
-.m {
-  background: #bd4a42;
+#picker > div {
+  opacity: 0.45;
 }
-.o {
-  background: #e58239;
+#picker label {
+  cursor: pointer;
 }
-.b {
-  background: #3d849b;
+#picker input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }
-.g {
-  background: #cdbdb0;
+#picker img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#picker label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+#picker label:hover::after {
+  box-shadow: inset 0 0 0 2px #fff;
+}
+#picker label:has(:checked)::after {
+  box-shadow: inset 0 0 0 4px #ffc766;
+}
+#picker label:has(:focus-visible)::after {
+  box-shadow:
+    inset 0 0 0 4px #ffc766,
+    inset 0 0 0 7px #3a2820;
 }
 #text {
-  grid-column: 3;
-  grid-row: 1 / span 3;
   padding: 16px 16px 16px 20px;
   display: flex;
   flex-direction: column;
@@ -91,14 +121,15 @@ p {
 }
 @media (max-width: 560px) {
   #intro {
-    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     right: 16px;
   }
-  .second {
-    display: none;
+  #picker {
+    grid-template-columns: repeat(auto-fill, 72px);
+    grid-auto-rows: 72px;
   }
-  #text {
-    grid-column: 2;
+  #picker > div {
+    display: none;
   }
 }
 

@@ -1,12 +1,15 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DESK, rand, type ChairColor } from '../layout';
-import { COLOR, Kit } from './kit';
+import { COLOR, Kit, type Triple } from './kit';
 
 /** Eşya modelleri. Yerel eksen: oturan kişi -z yönüne bakar, masanın ayraç kenarı -z'dedir. */
 
 export type MonitorVariant = 'silver' | 'webcam' | 'plain';
 export type LaptopVariant = 'silver' | 'black';
+
+const SILVER = '#c3c5c8';
+const KEY = '#3a3c40';
 
 export function desk(): Kit {
   const { width: w, depth: d, height: h } = DESK;
@@ -59,7 +62,7 @@ export function chair(color: ChairColor): Kit {
 }
 
 export function monitor(variant: MonitorVariant): Kit {
-  const body = variant === 'silver' ? '#d3c1a6' : COLOR.dark;
+  const body = variant === 'silver' ? SILVER : COLOR.dark;
   const k = new Kit();
   k.soft([0.24, 0.015, 0.19], 0.006, [0, 0.008, -0.01], body).box([0.05, 0.3, 0.025], [0, 0.16, -0.05], body);
   k.box([0.62, 0.365, 0.03], [0, 0.34, 0], body).box([0.595, 0.335, 0.004], [0, 0.342, 0.016], COLOR.screen);
@@ -76,26 +79,43 @@ export function monitor(variant: MonitorVariant): Kit {
 }
 
 export function laptop(variant: LaptopVariant): Kit {
-  const body = variant === 'silver' ? '#d3c1a6' : COLOR.dark;
-  return new Kit()
+  const body = variant === 'silver' ? SILVER : COLOR.dark;
+  const base = new Kit()
     .box([0.34, 0.016, 0.23], [0, 0.008, 0], body)
-    .box([0.29, 0.003, 0.11], [0, 0.018, -0.03], COLOR.black)
+    .box([0.29, 0.003, 0.11], [0, 0.0155, -0.035], COLOR.black)
+    .box([0.11, 0.002, 0.065], [0, 0.0158, 0.066], variant === 'silver' ? '#b2b4b7' : '#26282a');
+  return keys(base, 0.285, 0.105, 14, [0, 0.0165, -0.035])
     .box([0.34, 0.22, 0.01], [0, 0.115, -0.145], body, [-0.28, 0, 0])
     .box([0.32, 0.195, 0.003], [0, 0.117, -0.138], COLOR.screen, [-0.28, 0, 0]);
 }
 
 export const keyboard = () =>
-  new Kit()
-    .box([0.42, 0.018, 0.14], [0, 0.009, 0], COLOR.black)
-    .box([0.4, 0.006, 0.115], [0, 0.02, 0], '#5c4a44');
+  keys(new Kit().box([0.42, 0.018, 0.14], [0, 0.009, 0], COLOR.black), 0.4, 0.12, 18, [0, 0.02, 0]);
+
+/** `columns` sütun, beş sıra tuş; ön sıranın ortası boşluk tuşudur. */
+function keys(kit: Kit, width: number, depth: number, columns: number, [x, y, z]: Triple): Kit {
+  const [stepX, stepZ] = [width / columns, depth / 5];
+  const space = { from: Math.round(columns * 0.28), count: Math.round(columns * 0.33) };
+  for (let row = 0; row < 5; row++) {
+    for (let column = 0; column < columns; column++) {
+      const inSpace = row === 4 && column >= space.from && column < space.from + space.count;
+      if (inSpace && column > space.from) continue;
+      const span = inSpace ? space.count : 1;
+      const center = x - width / 2 + (column + span / 2) * stepX;
+      const size: Triple = [span * stepX - 0.003, 0.006, stepZ - 0.003];
+      kit.block(size, [center, y, z + (row - 2) * stepZ], KEY);
+    }
+  }
+  return kit;
+}
 export const mouse = () =>
   new Kit()
-    .box([0.21, 0.004, 0.18], [0, 0.002, 0], '#4b6b63')
+    .box([0.21, 0.004, 0.18], [0, 0.002, 0], '#3a4347')
     .soft([0.055, 0.03, 0.09], 0.012, [0, 0.018, 0], COLOR.dark);
 export const bottle = () =>
   new Kit()
-    .cyl(0.032, 0.034, 0.17, [0, 0.085, 0], '#a9cfc8')
-    .cyl(0.014, 0.03, 0.04, [0, 0.19, 0], '#a9cfc8')
+    .cyl(0.032, 0.034, 0.17, [0, 0.085, 0], '#9fc0bd')
+    .cyl(0.014, 0.03, 0.04, [0, 0.19, 0], '#9fc0bd')
     .cyl(0.018, 0.018, 0.025, [0, 0.222, 0], COLOR.blue);
 export const mug = () =>
   new Kit()
@@ -106,7 +126,7 @@ export const mug = () =>
 export const backpack = () =>
   new Kit()
     .soft([0.32, 0.44, 0.17], 0.06, [0, 0.22, 0], COLOR.blue)
-    .soft([0.25, 0.22, 0.08], 0.03, [0, 0.15, 0.1], '#2f6b80')
+    .soft([0.25, 0.22, 0.08], 0.03, [0, 0.15, 0.1], COLOR.navy)
     .box([0.04, 0.36, 0.02], [-0.09, 0.23, -0.095], COLOR.black)
     .box([0.04, 0.36, 0.02], [0.09, 0.23, -0.095], COLOR.black)
     .box([0.1, 0.03, 0.02], [0, 0.455, 0], COLOR.black);
@@ -119,8 +139,10 @@ export const bag = () =>
 
 export const helmet = () =>
   new Kit()
-    .add(new THREE.SphereGeometry(0.14, 20, 14), COLOR.magenta, [0, 0.12, 0])
-    .box([0.2, 0.08, 0.05], [0, 0.13, 0.12], COLOR.cream, [-0.2, 0, 0]);
+    .ball([0.125, 0.135, 0.155], [0, 0.135, 0], '#2450a4')
+    .ball([0.128, 0.03, 0.15], [0, 0.03, 0], COLOR.black)
+    .ball([0.116, 0.052, 0.105], [0, 0.14, 0.066], COLOR.screen, [0.12, 0, 0])
+    .ball([0.022, 0.125, 0.148], [0, 0.148, -0.003], COLOR.black);
 
 export function coatRack(): Kit {
   const k = new Kit().cyl(0.02, 0.025, 1.65, [0, 0.83, 0], COLOR.wood);
@@ -157,9 +179,9 @@ export function pottedPlant(color: string): Kit {
 export function plant(): Kit {
   const k = new Kit()
     .cyl(0.25, 0.25, 0.4, [0, 0.32, 0], COLOR.terracotta)
-    .cyl(0.25, 0.17, 0.12, [0, 0.06, 0], '#a5502f')
+    .cyl(0.25, 0.17, 0.12, [0, 0.06, 0], '#8f4c30')
     .cyl(0.262, 0.262, 0.17, [0, 0.6, 0], COLOR.brass)
-    .cyl(0.23, 0.23, 0.01, [0, 0.687, 0], '#6b4a30');
+    .cyl(0.23, 0.23, 0.01, [0, 0.687, 0], '#3f2c1e');
   const count = 14;
   for (let i = 0; i < count; i++) {
     const a = i * 2.4;

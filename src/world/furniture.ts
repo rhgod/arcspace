@@ -7,6 +7,7 @@ import {
   DESK_LAMPS,
   FLOOR_BACKPACK,
   PLANT,
+  SILL_HELMET,
   SILL_PLANTS,
   WINDOW,
   ceilingHeightAt,
@@ -15,7 +16,7 @@ import {
   type Seat,
 } from '../layout';
 import { halos } from './atmosphere';
-import { COLOR, glow, matte, type Kit, type Triple } from './kit';
+import { COLOR, surface, type Kit, type Triple } from './kit';
 import * as model from './models';
 import { WALLPAPER_COUNT, wallpaperTexture } from './textures';
 
@@ -27,7 +28,7 @@ function item(kind: string, make: () => Kit, position: Triple, yaw = 0, variant 
   const geometry = geometries.get(key) ?? make().build();
   geometries.set(key, geometry);
 
-  const mesh = new THREE.Mesh(geometry, matte);
+  const mesh = new THREE.Mesh(geometry, surface);
   mesh.position.set(...position);
   mesh.rotation.y = yaw;
   mesh.castShadow = mesh.receiveShadow = true;
@@ -36,7 +37,12 @@ function item(kind: string, make: () => Kit, position: Triple, yaw = 0, variant 
 }
 
 export function buildFurniture(): THREE.Group {
-  const glowing = glow('#ffcf73');
+  const glowing = new THREE.MeshStandardMaterial({
+    color: COLOR.cream,
+    emissive: '#ffb566',
+    emissiveIntensity: 0.75,
+    side: THREE.DoubleSide,
+  });
   const wallpapers = Array.from(
     { length: WALLPAPER_COUNT },
     (_, i) => new THREE.MeshBasicMaterial({ map: wallpaperTexture(i) }),
@@ -48,6 +54,7 @@ export function buildFurniture(): THREE.Group {
       const color = i % 2 ? COLOR.leaf : COLOR.leafLight;
       return item('sillPlant', () => model.pottedPlant(color), [x, WINDOW.sill + 0.04, 0.11], i, color);
     }),
+    item('helmet', model.helmet, [SILL_HELMET.x, WINDOW.sill + 0.04, SILL_HELMET.z], 0.5),
     item('plant', model.plant, [PLANT.x, 0, PLANT.z]),
     item('coatRack', model.coatRack, [COAT_RACK.x, 0, COAT_RACK.z]),
     item('backpack', model.backpack, [FLOOR_BACKPACK.x, 0, FLOOR_BACKPACK.z], FLOOR_BACKPACK.yaw),
@@ -90,7 +97,7 @@ function lamp(glowing: THREE.Material): THREE.Mesh {
   const base = item('lamp', model.lamp, [-0.56, DESK.height, -0.2]);
   base.add(
     new THREE.Mesh(model.lampShade().build(), glowing),
-    halos([new THREE.Vector3(0, 0.38, 0)], 1, 0.42),
+    halos([new THREE.Vector3(0, 0.38, 0)], 0.8, 0.16),
   );
   return base;
 }

@@ -1,15 +1,14 @@
 import * as THREE from 'three';
-import { BENCHES, DESK, PLANT, STUB, WINDOW, WINDOW_BAYS, seats } from '../layout';
-import { SUN_DIRECTION } from './lights';
+import { BENCHES, DESK, PLANT, seats } from '../layout';
 import { canvasTexture } from './textures';
 
-/** Işığı ve zemini yumuşatan saydam katmanlar: temas gölgeleri, ışık hüzmeleri, haleler. */
+/** Işığı ve zemini yumuşatan saydam katmanlar: temas gölgeleri ve haleler. */
 
 const contactMaterial = new THREE.MeshBasicMaterial({
-  color: '#3a1a16',
+  color: '#1c1410',
   alphaMap: softSquareTexture(),
   transparent: true,
-  opacity: 0.72,
+  opacity: 0.5,
   depthWrite: false,
 });
 
@@ -41,48 +40,18 @@ export function furnitureShadows(): THREE.InstancedMesh {
   return mesh;
 }
 
-/** Pencerelerden yere inen soluk ışık perdeleri; yere yaklaştıkça kaybolur. */
-export function sunShafts(): THREE.Mesh {
-  const slope = SUN_DIRECTION.clone().divideScalar(SUN_DIRECTION.z);
-  const position: number[] = [];
-  const color: number[] = [];
-  for (const { x0, x1 } of WINDOW_BAYS) {
-    for (let x = x0 + 0.1; x < x1; x += 0.22) {
-      // Kolonun içinden geçecek hüzme çizilmez.
-      if (x > STUB.minX && x + slope.x * STUB.maxZ < STUB.maxX) continue;
-      const corner = (y: number, reach: number) => [x + slope.x * reach, y + slope.y * reach, 0.1];
-      const [low, high] = [WINDOW.sill + 0.05, WINDOW.head];
-      const far = 4.6;
-      const quad = [corner(low, 0), corner(high, 0), corner(high, far), corner(low, far)];
-      quad[2][2] = quad[3][2] = far;
-      for (const i of [0, 1, 2, 0, 2, 3]) {
-        position.push(...quad[i]);
-        const glow = i < 2 ? 1 : 0;
-        color.push(glow, glow, glow);
-      }
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
-  return new THREE.Mesh(
-    geometry,
-    additive(new THREE.MeshBasicMaterial({ color: '#ffb764', opacity: 0.075, vertexColors: true })),
-  );
-}
-
 /** Lamba ve ampullerin çevresindeki ışık haleleri. */
 export function halos(positions: THREE.Vector3[], size: number, opacity: number): THREE.Points {
-  const material = new THREE.PointsMaterial({ color: '#ffb95e', map: haloTexture(), size, opacity });
-  return new THREE.Points(new THREE.BufferGeometry().setFromPoints(positions), additive(material));
-}
-
-function additive<T extends THREE.MeshBasicMaterial | THREE.PointsMaterial>(material: T): T {
-  material.transparent = true;
-  material.depthWrite = false;
-  material.side = THREE.DoubleSide;
-  material.blending = THREE.AdditiveBlending;
-  return material;
+  const material = new THREE.PointsMaterial({
+    color: '#ffce8f',
+    map: haloTexture(),
+    size,
+    opacity,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  return new THREE.Points(new THREE.BufferGeometry().setFromPoints(positions), material);
 }
 
 function haloTexture(): THREE.Texture {
