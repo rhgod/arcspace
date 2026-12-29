@@ -190,6 +190,16 @@ export const VENTS = [
 ];
 
 export const PLANT = { x: 5.15, z: 4.8, radius: 0.27 };
+/** Ortadaki açıklıkta duran yuvarlak halı; üstünde yürünür. */
+export const RUG = { x: 5.1, z: 6.7, radius: 1.15 };
+/** Doğu duvarındaki tablolar; `y` ve `z` merkez. */
+export const PICTURES = [
+  { y: 1.55, z: 7.35, width: 1.0, height: 0.7 },
+  { y: 1.78, z: 8.25, width: 0.5, height: 0.36 },
+  { y: 1.32, z: 8.25, width: 0.5, height: 0.36 },
+];
+/** Denizlikteki küçük saksıların x konumları. */
+export const SILL_PLANTS = [0.6, 1.9, 3.6, 4.6, 6.2, 7.5, 9.1];
 export const COAT_RACK = { x: EAST - 0.55, z: 1.95 };
 export const FLOOR_BACKPACK = { x: EAST - 0.48, z: 4.4, yaw: 1.3 };
 
@@ -199,6 +209,9 @@ export const DESK_DECOR: Record<string, 'backpack' | 'helmet' | 'bag'> = {
   DW1: 'helmet',
   CE2: 'bag',
 };
+
+/** Işık yayan masa lambasının durduğu koltuklar. */
+export const DESK_LAMPS = ['AE2', 'BE2', 'CW1', 'DW4', 'DE2'];
 
 /** Noktanın üstündeki tavan: havuzun içindeyse yüksek, değilse alçıpan. */
 export function ceilingHeightAt(x: number, z: number): number {

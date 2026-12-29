@@ -4,16 +4,20 @@ import {
   COAT_RACK,
   DESK,
   DESK_DECOR,
+  DESK_LAMPS,
   FLOOR_BACKPACK,
   PLANT,
+  SILL_PLANTS,
+  WINDOW,
   ceilingHeightAt,
   rand,
   seats,
   type Seat,
 } from '../layout';
-import { matte, type Kit, type Triple } from './kit';
+import { halos } from './atmosphere';
+import { COLOR, glow, matte, type Kit, type Triple } from './kit';
 import * as model from './models';
-import { wallpaperTexture } from './textures';
+import { WALLPAPER_COUNT, wallpaperTexture } from './textures';
 
 const geometries = new Map<string, THREE.BufferGeometry>();
 
@@ -32,10 +36,18 @@ function item(kind: string, make: () => Kit, position: Triple, yaw = 0, variant 
 }
 
 export function buildFurniture(): THREE.Group {
-  const wallpaper = new THREE.MeshBasicMaterial({ map: wallpaperTexture() });
+  const glowing = glow('#ffcf73');
+  const wallpapers = Array.from(
+    { length: WALLPAPER_COUNT },
+    (_, i) => new THREE.MeshBasicMaterial({ map: wallpaperTexture(i) }),
+  );
   return new THREE.Group().add(
     ...benchParts(),
-    ...seats().flatMap((seat) => [station(seat, wallpaper), chair(seat)]),
+    ...seats().flatMap((seat) => [station(seat, wallpapers, glowing), chair(seat)]),
+    ...SILL_PLANTS.map((x, i) => {
+      const color = i % 2 ? COLOR.leaf : COLOR.leafLight;
+      return item('sillPlant', () => model.pottedPlant(color), [x, WINDOW.sill + 0.04, 0.11], i, color);
+    }),
     item('plant', model.plant, [PLANT.x, 0, PLANT.z]),
     item('coatRack', model.coatRack, [COAT_RACK.x, 0, COAT_RACK.z]),
     item('backpack', model.backpack, [FLOOR_BACKPACK.x, 0, FLOOR_BACKPACK.z], FLOOR_BACKPACK.yaw),
@@ -60,7 +72,7 @@ function chair({ chair: { x, z, yaw, color } }: Seat): THREE.Mesh {
   return item('chair', () => model.chair(color), [x, 0, z], yaw, color);
 }
 
-function station(seat: Seat, wallpaper: THREE.Material): THREE.Group {
+function station(seat: Seat, wallpapers: THREE.Material[], glowing: THREE.Material): THREE.Group {
   const group = new THREE.Group();
   group.position.set(seat.x, 0, seat.z);
   group.rotation.y = seat.yaw;
@@ -69,8 +81,18 @@ function station(seat: Seat, wallpaper: THREE.Material): THREE.Group {
 
   const decor = DESK_DECOR[seat.id];
   if (decor) group.add(item(decor, model[decor], [0, DESK.height, 0.05], 0.4));
-  else group.add(...equipment(seat.index, wallpaper));
+  else group.add(...equipment(seat.index, wallpapers[seat.index % wallpapers.length]));
+  if (DESK_LAMPS.includes(seat.id)) group.add(lamp(glowing));
   return group;
+}
+
+function lamp(glowing: THREE.Material): THREE.Mesh {
+  const base = item('lamp', model.lamp, [-0.56, DESK.height, -0.2]);
+  base.add(
+    new THREE.Mesh(model.lampShade().build(), glowing),
+    halos([new THREE.Vector3(0, 0.38, 0)], 1, 0.42),
+  );
+  return base;
 }
 
 /** Masadaki ekipman; koltuk numarasına göre hep aynı şekilde dağılır. */
@@ -90,7 +112,7 @@ function equipment(seatIndex: number, wallpaper: THREE.Material): THREE.Mesh[] {
       yaw,
       variant,
     );
-    if (r(6) > 0.74) monitor.add(litScreen(wallpaper));
+    if (r(6) > 0.45) monitor.add(litScreen(wallpaper));
     items.push(
       monitor,
       item('keyboard', model.keyboard, [-0.12, top, 0.17], (r(7) - 0.5) * 0.15),

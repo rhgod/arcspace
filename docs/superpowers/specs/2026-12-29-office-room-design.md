@@ -1,6 +1,6 @@
 # Ofis odası – ilk sürüm tasarımı
 
-**Amaç:** Gerçek ofisin bir odasını tarayıcıda low-poly olarak gezmek; ileride eşyalarla etkileşim eklenecek.
+**Amaç:** Gerçek ofisin bir odasını tarayıcıda gezmek (görsel stil: [painterly & cozy](../../art-style.md)); ileride eşyalarla etkileşim eklenecek.
 
 **Hedefler:** WASD/Shift + fare, `V` ile POV ↔ 3. şahıs, duvar/mobilya çarpışması, GitHub Pages yayını.
 **Hedef dışı:** eşya etkileşimi, başka odalar, dokunmatik kontrol, mobil optimizasyon.

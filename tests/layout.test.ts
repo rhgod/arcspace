@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { BENCHES, DESK, DOORS, ROOM, SPAWN, colliders, seats } from '../src/layout';
+import {
+  BENCHES,
+  DESK,
+  DESK_DECOR,
+  DESK_LAMPS,
+  DOOR,
+  DOORS,
+  PICTURES,
+  ROOM,
+  RUG,
+  SPAWN,
+  colliders,
+  seats,
+} from '../src/layout';
 import { PLAYER_RADIUS, isFree } from '../src/collision';
 
 describe('yerleşim', () => {
@@ -25,6 +38,27 @@ describe('yerleşim', () => {
     expect(DOORS.map((d) => d.lit)).toEqual([true, true, false]);
     expect(DOORS[1].z).toBeGreaterThan(DOORS[0].z);
     expect(DOORS[2].z).toBeGreaterThan(DOORS[1].z);
+  });
+
+  it('masa lambaları var olan ve başka süs taşımayan masalarda', () => {
+    const ids = seats().map((s) => s.id);
+    for (const id of DESK_LAMPS) {
+      expect(ids).toContain(id);
+      expect(DESK_DECOR[id], id).toBeUndefined();
+    }
+  });
+
+  it('halı hiçbir masanın altına girmiyor', () => {
+    for (const b of BENCHES) {
+      const dx = Math.max(Math.abs(RUG.x - b.cx) - DESK.depth, 0);
+      const dz = Math.max(b.z0 - RUG.z, RUG.z - (b.z0 + b.cols * DESK.width), 0);
+      expect(Math.hypot(dx, dz), b.id).toBeGreaterThan(RUG.radius);
+    }
+  });
+
+  it('tablolar kapıların üstüne binmiyor', () => {
+    for (const p of PICTURES)
+      for (const d of DOORS) expect(Math.abs(p.z - d.z)).toBeGreaterThan((p.width + DOOR.width) / 2);
   });
 
   it('başlangıç noktasından her koltuğa ve kapıya yürünebilir', () => {

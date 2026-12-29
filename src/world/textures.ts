@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { rand } from '../layout';
 
-function canvasTexture(
+export function canvasTexture(
   w: number,
   h: number,
   draw: (c: CanvasRenderingContext2D) => void,
@@ -16,22 +16,39 @@ function canvasTexture(
   return t;
 }
 
-/** İki tonlu karo halı; bir desen `n` × `n` karodur. */
-export function carpetTexture(n: number): THREE.Texture {
-  const px = 64;
-  const t = canvasTexture(n * px, n * px, (c) => {
-    for (let i = 0; i < n; i++)
-      for (let j = 0; j < n; j++) {
-        const r = rand(i * 31 + j * 7 + 3);
-        const base = r > 0.62 ? 104 : r > 0.3 ? 84 : 76;
-        const vertical = (i + j) % 2 === 0;
-        for (let k = 0; k < px; k += 2) {
-          const v = base + (rand(i * 977 + j * 131 + k) - 0.5) * 12;
-          c.fillStyle = `rgb(${v},${v - 1},${v + 1})`;
-          if (vertical) c.fillRect(i * px + k, j * px, 2, px);
-          else c.fillRect(i * px, j * px + k, px, 2);
+/** Elle boyanmış ahşap zemin: değişik tonlarda, şaşırtmalı tahtalar. */
+export function plankTexture(): THREE.Texture {
+  const size = 1024;
+  const rows = 16;
+  const height = size / rows;
+  const tones = ['#c08a58', '#b58052', '#ca9562', '#ad774b', '#bd8659'];
+  const t = canvasTexture(size, size, (c) => {
+    for (let row = 0; row < rows; row++) {
+      const offset = rand(row + 60) * size;
+      for (let part = 0; part < 2; part++) {
+        const x = offset + (part * size) / 2;
+        const seed = row * 2 + part;
+        // Kenardan taşan tahta desenin öbür ucunda devam eder.
+        for (const left of [x, x - size]) {
+          c.fillStyle = tones[Math.floor(rand(seed) * tones.length)];
+          c.fillRect(left, row * height, size / 2, height);
+          for (let i = 0; i < 9; i++) {
+            c.fillStyle = rand(seed * 17 + i) > 0.5 ? 'rgba(255,205,140,.13)' : 'rgba(80,35,20,.12)';
+            const from = rand(seed * 29 + i) * 300;
+            c.fillRect(
+              left + from,
+              row * height + rand(seed * 41 + i) * height,
+              60 + rand(i + seed) * 150,
+              4,
+            );
+          }
+          c.fillStyle = 'rgba(70,32,18,.55)';
+          c.fillRect(left, row * height, 3, height);
         }
       }
+      c.fillStyle = 'rgba(70,32,18,.5)';
+      c.fillRect(0, row * height, size, 3);
+    }
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
@@ -41,9 +58,9 @@ export function carpetTexture(n: number): THREE.Texture {
 export function ceilingTileTexture(): THREE.Texture {
   const s = 256;
   const t = canvasTexture(s, s, (c) => {
-    c.fillStyle = '#dedcd8';
+    c.fillStyle = '#f3e3c4';
     c.fillRect(0, 0, s, s);
-    c.fillStyle = '#8f8d8a';
+    c.fillStyle = '#e4cda5';
     for (let i = 0; i < 13; i++)
       for (let j = 0; j < 13; j++) {
         const k = i * 13 + j;
@@ -58,8 +75,8 @@ export function ceilingTileTexture(): THREE.Texture {
         );
         c.fill();
       }
-    c.strokeStyle = '#f7f6f3';
-    c.lineWidth = 9;
+    c.strokeStyle = '#d9c09a';
+    c.lineWidth = 5;
     c.strokeRect(0, 0, s, s);
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -71,7 +88,7 @@ export function frostedWaveTexture(): THREE.Texture {
   const w = 2048;
   const h = 256;
   return canvasTexture(w, h, (c) => {
-    c.fillStyle = '#e3ece9';
+    c.fillStyle = '#f5e4c0';
     c.fillRect(0, 0, w, h);
     const wave = (color: string, width: number, y: number, amp: number, len: number, phase: number) => {
       c.strokeStyle = color;
@@ -80,20 +97,46 @@ export function frostedWaveTexture(): THREE.Texture {
       for (let x = 0; x <= w; x += 8) c.lineTo(x, y + Math.sin(x / len + phase) * amp);
       c.stroke();
     };
-    for (let i = 0; i < 14; i++) wave('rgba(70,72,86,.55)', 2, 60 + i * 11, 80 - i * 9, 150, i * 0.14);
+    for (let i = 0; i < 14; i++) wave('rgba(122,74,43,.4)', 2, 60 + i * 11, 80 - i * 9, 150, i * 0.14);
     wave('#c8313f', 7, 110, 60, 170, 0.4);
-    wave('#2b6fc0', 9, 140, 48, 210, 2.2);
+    wave('#3d849b', 9, 140, 48, 210, 2.2);
     wave('#ea6b35', 5, 150, 42, 190, 3.4);
-    wave('#39a04a', 9, 130, 85, 240, 4.3);
+    wave('#7f9f45', 9, 130, 85, 240, 4.3);
   });
 }
 
+/** Stor perde: yatay katlar ve aşağı doğru ısınan güneş rengi. */
+export function blindTexture(): THREE.Texture {
+  return canvasTexture(64, 512, (c) => {
+    const g = c.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, '#f1d3a0');
+    g.addColorStop(1, '#ffc873');
+    c.fillStyle = g;
+    c.fillRect(0, 0, 64, 512);
+    for (let y = 0; y < 512; y += 32) {
+      c.fillStyle = 'rgba(150,80,40,.28)';
+      c.fillRect(0, y, 64, 5);
+      c.fillStyle = 'rgba(255,246,215,.4)';
+      c.fillRect(0, y + 5, 64, 6);
+    }
+  });
+}
+
+/** Gökyüzünün üstü ve altı, ardından uzaktan yakına tepeler. */
+const WALLPAPERS = [
+  ['#f29a5c', '#ffe0a3', '#b87a78', '#8a9a55', '#4f7a4b'],
+  ['#7fb6bd', '#f6e3b4', '#86a99a', '#c9a04f', '#a5693c'],
+  ['#5b5f8f', '#e9a08a', '#8a6b94', '#5f6f8c', '#3d5068'],
+];
+export const WALLPAPER_COUNT = WALLPAPERS.length;
+
 /** Ekranlar için soyut manzara duvar kâğıdı. */
-export function wallpaperTexture(): THREE.Texture {
+export function wallpaperTexture(index = 0): THREE.Texture {
+  const [skyTop, skyBottom, ...hills] = WALLPAPERS[index];
   return canvasTexture(256, 144, (c) => {
     const g = c.createLinearGradient(0, 0, 0, 144);
-    g.addColorStop(0, '#2f7fd0');
-    g.addColorStop(0.6, '#bfe0f2');
+    g.addColorStop(0, skyTop);
+    g.addColorStop(0.6, skyBottom);
     c.fillStyle = g;
     c.fillRect(0, 0, 256, 144);
     const hill = (color: string, pts: number[]) => {
@@ -104,8 +147,8 @@ export function wallpaperTexture(): THREE.Texture {
       c.lineTo(256, 144);
       c.fill();
     };
-    hill('#5d7f94', [90, 55, 82, 40, 70, 88]);
-    hill('#4f8a4b', [110, 95, 104, 88, 100, 84]);
-    hill('#2f6338', [126, 118, 130, 112, 122, 116]);
+    hill(hills[0], [90, 55, 82, 40, 70, 88]);
+    hill(hills[1], [110, 95, 104, 88, 100, 84]);
+    hill(hills[2], [126, 118, 130, 112, 122, 116]);
   });
 }

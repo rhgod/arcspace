@@ -4,7 +4,9 @@ import type { Input } from './input';
 import { ROOM, colliders } from './layout';
 
 const EYE_HEIGHT = 1.62;
-const FOLLOW_DISTANCE = 2.4;
+const FOLLOW_DISTANCE = 2.7;
+/** 3. şahıs kamerasının karaktere göre yönü: biraz sağdan ve yukarıdan, önü kapanmasın. */
+const FOLLOW_DIRECTION = new THREE.Vector3(0.2, 0.1, 1).normalize();
 const FOLLOW_RESPONSE = 6;
 const WALL_MARGIN = 0.12;
 /** Kamera bundan yakınsa karakterin içine girer; karakter gizlenir. */
@@ -40,7 +42,7 @@ export class View {
     this.camera.position.set(target.x, EYE_HEIGHT, target.z);
     if (!this.thirdPerson) return;
 
-    const back = new THREE.Vector3(0, 0, 1).applyEuler(this.camera.rotation);
+    const back = FOLLOW_DIRECTION.clone().applyEuler(this.camera.rotation);
     const free = clampCamera(this.camera.position, back, FOLLOW_DISTANCE, this.boxes, ROOM, WALL_MARGIN);
     // Engel çıkınca hemen yaklaş, açılınca yumuşak uzaklaş.
     const eased = this.distance + (FOLLOW_DISTANCE - this.distance) * Math.min(1, dt * FOLLOW_RESPONSE);

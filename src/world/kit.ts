@@ -1,41 +1,51 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { painted } from './paint';
 
+/** Sıcak akşamüstü paleti: saf gri ve siyah yok, her ton biraz kahveye yatar. */
 export const COLOR = {
-  wall: '#d6d1c6',
-  wallGrey: '#8d8a84',
-  ceiling: '#e9e7e2',
-  frame: '#5d5751',
-  dark: '#25272b',
-  black: '#1b1c1f',
-  mesh: '#50545b',
-  metal: '#9a9da2',
-  white: '#f1efe9',
-  brass: '#c39a4a',
-  green: '#93b52e',
-  lime: '#b5cf4a',
-  blue: '#1f7fb5',
-  magenta: '#b3264f',
-  orange: '#ee7f2d',
-  panelGrey: '#949aa5',
-  blind: '#cdb58c',
-  marble: '#8a4a3d',
-  leaf: '#2f6b46',
-  leafLight: '#4f8f4c',
+  wall: '#f2ddb9',
+  wallGrey: '#b79a7f',
+  ceiling: '#f6e7cb',
+  frame: '#7a4a2b',
+  dark: '#463733',
+  black: '#352a28',
+  mesh: '#5d7a70',
+  metal: '#c0a07a',
+  white: '#f3e6cc',
+  cream: '#f3dcae',
+  desk: '#dba56b',
+  walnut: '#6f452c',
+  oak: '#b98250',
+  brass: '#d39b45',
+  green: '#7f9f45',
+  lime: '#bcc24c',
+  blue: '#3d849b',
+  teal: '#3f7f78',
+  magenta: '#bd4a42',
+  orange: '#e58239',
+  panelGrey: '#cdbdb0',
+  marble: '#a9683f',
+  leaf: '#4b8650',
+  leafLight: '#76a853',
+  terracotta: '#c8683f',
   wood: '#7a4a2c',
-  red: '#bf2433',
-  skin: '#e0ac86',
-  navy: '#2c3e5c',
-  denim: '#3f5f85',
+  red: '#c5453a',
+  skin: '#f0bd95',
+  blush: '#ea8c7c',
+  sweater: '#6d9c3c',
+  scarf: '#e0733a',
+  navy: '#3b5570',
+  denim: '#456a94',
+  screen: '#474a5c',
 } as const;
 
-/** Tüm mat düşük poligonlu parçaların paylaştığı tek malzeme; renk köşe noktalarında. */
-export const matte = new THREE.MeshLambertMaterial({
-  vertexColors: true,
-  flatShading: true,
-  side: THREE.DoubleSide,
-});
+/** Kutu kenarlarının varsayılan yumuşaklığı. */
+const EDGE = 0.018;
+
+/** Bütün boyalı parçaların paylaştığı tek malzeme; renk köşe noktalarında. */
+export const matte = painted(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
 
 export type Triple = [number, number, number];
 
@@ -63,23 +73,35 @@ export class Kit {
     return this;
   }
 
-  box(size: Triple, position: Triple, color: string, rotation?: Triple): this {
+  /** Keskin kenarlı kutu: duvar gibi birbirine bitişen büyük yüzeyler için. */
+  block(size: Triple, position: Triple, color: string, rotation?: Triple): this {
     return this.add(new THREE.BoxGeometry(...size), color, position, rotation);
   }
 
-  /** Köşeleri yumuşatılmış kutu. */
-  soft(size: Triple, radius: number, position: Triple, color: string, rotation?: Triple): this {
+  /** Kenarları hafif yumuşak kutu; çok ince parçalar keskin kalır. */
+  box(size: Triple, position: Triple, color: string, rotation?: Triple): this {
+    const radius = Math.min(EDGE, Math.min(...size) * 0.45);
+    if (radius < 0.004) return this.block(size, position, color, rotation);
     return this.add(new RoundedBoxGeometry(...size, 1, radius), color, position, rotation);
+  }
+
+  /** Köşeleri belirgin yuvarlatılmış kutu. */
+  soft(size: Triple, radius: number, position: Triple, color: string, rotation?: Triple): this {
+    return this.add(new RoundedBoxGeometry(...size, 2, radius), color, position, rotation);
+  }
+
+  ball(radii: Triple, position: Triple, color: string, rotation?: Triple): this {
+    return this.add(new THREE.SphereGeometry(1, 18, 12).scale(...radii), color, position, rotation);
   }
 
   cyl(
     radiusTop: number,
     radiusBottom: number,
     height: number,
-    segments: number,
     position: Triple,
     color: string,
     rotation?: Triple,
+    segments = 16,
   ): this {
     return this.add(
       new THREE.CylinderGeometry(radiusTop, radiusBottom, height, segments),
@@ -87,6 +109,30 @@ export class Kit {
       position,
       rotation,
     );
+  }
+
+  /** Uçları yarım küre silindir; `height` uçlar dahil toplam boy. */
+  pill(radius: number, height: number, position: Triple, color: string, rotation?: Triple): this {
+    return this.add(new THREE.CapsuleGeometry(radius, height - radius * 2, 6, 16), color, position, rotation);
+  }
+
+  /** Ön yüzünün köşeleri `radius` kadar yuvarlatılmış ince levha. */
+  slab([w, h, depth]: Triple, radius: number, position: Triple, color: string, rotation?: Triple): this {
+    const bevel = Math.min(0.012, depth * 0.4);
+    const [x, y, r] = [w / 2 - bevel, h / 2 - bevel, radius - bevel];
+    const shape = new THREE.Shape();
+    shape.absarc(x - r, y - r, r, 0, Math.PI / 2);
+    shape.absarc(r - x, y - r, r, Math.PI / 2, Math.PI);
+    shape.absarc(r - x, r - y, r, Math.PI, Math.PI * 1.5);
+    shape.absarc(x - r, r - y, r, Math.PI * 1.5, Math.PI * 2);
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: depth - bevel * 2,
+      bevelSize: bevel,
+      bevelThickness: bevel,
+      bevelSegments: 2,
+      curveSegments: 6,
+    }).translate(0, 0, bevel - depth / 2);
+    return this.add(geometry, color, position, rotation);
   }
 
   build(): THREE.BufferGeometry {

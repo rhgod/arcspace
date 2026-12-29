@@ -1,6 +1,6 @@
 :root {
   color-scheme: dark;
-  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-family: ui-rounded, 'Nunito', 'Segoe UI', system-ui, sans-serif;
 }
 * {
   box-sizing: border-box;
@@ -10,7 +10,7 @@ body {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: #25272b;
+  background: #3a2820;
 }
 #scene {
   display: block;
@@ -25,30 +25,35 @@ body {
   left: clamp(16px, 6vw, 80px);
   bottom: clamp(16px, 8vh, 80px);
   display: grid;
-  grid-template-columns: repeat(2, 84px) minmax(0, 300px);
+  gap: 6px;
+  padding: 10px;
+  border-radius: 24px;
+  background: #3a2820;
+  box-shadow: 0 18px 50px rgb(40 18 10 / 0.45);
+  grid-template-columns: repeat(2, 80px) minmax(0, 300px);
   max-width: calc(100vw - 32px);
   color: #fff;
 }
 .tile {
-  min-height: 84px;
+  min-height: 80px;
+  border-radius: 14px;
 }
 .m {
-  background: #b3264f;
+  background: #bd4a42;
 }
 .o {
-  background: #ee7f2d;
+  background: #e58239;
 }
 .b {
-  background: #1f7fb5;
+  background: #3d849b;
 }
 .g {
-  background: #949aa5;
+  background: #cdbdb0;
 }
 #text {
   grid-column: 3;
   grid-row: 1 / span 3;
-  background: #25272b;
-  padding: 24px;
+  padding: 16px 16px 16px 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -62,22 +67,23 @@ h1 {
 p {
   margin: 0;
   line-height: 1.5;
-  color: #d5d6d9;
+  color: #ecd9bd;
 }
 #start {
   margin-top: auto;
   align-self: start;
   border: 0;
-  padding: 12px 22px;
+  border-radius: 999px;
+  padding: 12px 26px;
   font-family: inherit;
   font-size: 16px;
   font-weight: 600;
-  color: #1b1c1f;
-  background: #b5cf4a;
+  color: #2e1d14;
+  background: #ffc766;
   cursor: pointer;
 }
 #start:hover {
-  background: #c6df5f;
+  background: #ffd58a;
 }
 #start:focus-visible {
   outline: 3px solid #fff;
@@ -102,16 +108,21 @@ p {
   bottom: 16px;
   display: none;
   gap: 16px;
-  padding: 8px 14px;
+  padding: 10px 16px;
+  border-radius: 16px;
   color: #fff;
-  background: rgb(27 28 31 / 0.78);
+  background: rgb(58 40 32 / 0.82);
   font-size: 14px;
   pointer-events: none;
 }
 kbd {
   font-family: inherit;
   font-weight: 600;
-  color: #c6df5f;
+  color: #2e1d14;
+  background: #ffc766;
+  border-radius: 6px;
+  padding: 1px 7px;
+  margin-right: 3px;
 }
 .playing #intro {
   display: none;
