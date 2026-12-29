@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>arcspace</title>
+    <meta name="description" content="Tarayıcıda gezilen low-poly ofis." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'><path fill='%23b3264f' d='M0 0h1v1H0z'/><path fill='%23949aa5' d='M1 0h1v1H1z'/><path fill='%231f7fb5' d='M0 1h1v1H0z'/><path fill='%23ee7f2d' d='M1 1h1v1H1z'/></svg>"
+    />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <main id="intro">
+      <div class="tile m"></div>
+      <div class="tile g second"></div>
+      <div class="tile g"></div>
+      <div class="tile o second"></div>
+      <div class="tile b"></div>
+      <div class="tile g second"></div>
+      <div id="text">
+        <h1>arcspace</h1>
+        <p id="lead">
+          Ofiste dolaş. WASD ile yürü, Shift ile koş, fareyle etrafına bak. V ile POV ve 3. şahıs arasında
+          geç.
+        </p>
+        <button id="start" type="button">Ofise gir</button>
+      </div>
+    </main>
+    <div id="hud">
+      <span><kbd>V</kbd> <span id="view">POV</span></span
+      ><span><kbd>WASD</kbd> yürü</span><span><kbd>Shift</kbd> koş</span><span><kbd>Esc</kbd> çık</span>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,122 @@
+:root {
+  color-scheme: dark;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #25272b;
+}
+#scene {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  touch-action: none;
+}
+
+/* Başlık kartı: ofisteki akustik panel ızgarası */
+#intro {
+  position: fixed;
+  left: clamp(16px, 6vw, 80px);
+  bottom: clamp(16px, 8vh, 80px);
+  display: grid;
+  grid-template-columns: repeat(2, 84px) minmax(0, 300px);
+  max-width: calc(100vw - 32px);
+  color: #fff;
+}
+.tile {
+  min-height: 84px;
+}
+.m {
+  background: #b3264f;
+}
+.o {
+  background: #ee7f2d;
+}
+.b {
+  background: #1f7fb5;
+}
+.g {
+  background: #949aa5;
+}
+#text {
+  grid-column: 3;
+  grid-row: 1 / span 3;
+  background: #25272b;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+h1 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+}
+p {
+  margin: 0;
+  line-height: 1.5;
+  color: #d5d6d9;
+}
+#start {
+  margin-top: auto;
+  align-self: start;
+  border: 0;
+  padding: 12px 22px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1b1c1f;
+  background: #b5cf4a;
+  cursor: pointer;
+}
+#start:hover {
+  background: #c6df5f;
+}
+#start:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+@media (max-width: 560px) {
+  #intro {
+    grid-template-columns: 28px minmax(0, 1fr);
+    right: 16px;
+  }
+  .second {
+    display: none;
+  }
+  #text {
+    grid-column: 2;
+  }
+}
+
+#hud {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  display: none;
+  gap: 16px;
+  padding: 8px 14px;
+  color: #fff;
+  background: rgb(27 28 31 / 0.78);
+  font-size: 14px;
+  pointer-events: none;
+}
+kbd {
+  font-family: inherit;
+  font-weight: 600;
+  color: #c6df5f;
+}
+.playing #intro {
+  display: none;
+}
+.playing #hud {
+  display: flex;
+  flex-wrap: wrap;
+}
