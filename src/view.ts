@@ -14,6 +14,8 @@ const WALL_MARGIN = 0.12;
 const MIN_CHARACTER_DISTANCE = 0.55;
 
 const WALK_FOV = 70;
+/** Dik tutulan telefonda da yana doğru en az bu kadar görünür (derece). */
+const MIN_SIDE_FOV = 52;
 /** Seçim ekranında karaktere önden bakan kamera. */
 const SHOWCASE = { fov: 36, distance: 3.1, height: 1.22, lookAt: 0.9 };
 
@@ -32,6 +34,7 @@ interface Shot {
 export class View {
   readonly camera = new THREE.PerspectiveCamera(WALK_FOV, 1, 0.05, 60);
   thirdPerson = false;
+  private walkFov = WALK_FOV;
   private distance = 0;
   private from: Shot | null = null;
   private glided = 0;
@@ -52,6 +55,8 @@ export class View {
 
   resize(width: number, height: number): void {
     this.camera.aspect = width / height;
+    const side = Math.tan(THREE.MathUtils.degToRad(MIN_SIDE_FOV / 2));
+    this.walkFov = Math.max(WALK_FOV, 2 * THREE.MathUtils.radToDeg(Math.atan(side / this.camera.aspect)));
     this.camera.updateProjectionMatrix();
   }
 
@@ -74,12 +79,11 @@ export class View {
     this.glided = 0;
   }
 
-  /** Ekranın ortasından ileri giden bakış ışını. */
-  get ray(): Ray {
-    return {
-      origin: this.camera.position,
-      direction: new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion),
-    };
+  /** Görüntünün bir noktasından odaya giden ışın; `x` ve `y` -1..1, ortası sıfır. */
+  ray(x = 0, y = 0): Ray {
+    const { position } = this.camera;
+    const direction = new THREE.Vector3(x, y, 0.5).unproject(this.camera).sub(position).normalize();
+    return { origin: position, direction };
   }
 
   get gliding(): boolean {
@@ -128,11 +132,12 @@ export class View {
   }
 
   update(dt: number, input: Input, eye: Vec3): void {
-    this.setFov(WALK_FOV);
+    this.setFov(this.walkFov);
     this.camera.rotation.set(input.pitch, input.yaw, 0);
     this.camera.position.set(eye.x, eye.y, eye.z);
     if (this.thirdPerson) this.follow(dt);
     this.settle(dt);
+    this.camera.updateMatrixWorld();
   }
 
   private follow(dt: number): void {

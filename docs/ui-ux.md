@@ -17,6 +17,11 @@
 - Yer değiştiren kamera 0,55 saniyede kayar; "hareketi azalt" ayarında anında geçer. Kayarken hiçbir eşya seçilemez.
 - Renkler: kakao zemin, kehribar yalnızca basılabilen veya seçili olan için.
 
+## Dokunmatik
+- `src/touch.ts`: ekranın sol yanında başlayan parmak yürütür (uzağa itince koşar), sağdaki bakışı çevirir, kısa dokunuş dokunulan eşyayı kullanır.
+- Son kullanılan araca uyar: parmak değince `body.touch` gelir, fareyle gider. Tuş anlatan her yazının dokunmatik karşılığı olur; düğmeler en az 44 px.
+- Kısa kenarı 560 px'ten küçük ekranda bilgisayar masaüstü bütün ekranı, pencereler bütün masaüstünü kaplar. Klavye açılınca görünen alana sığar.
+
 ## Yeni etkileşim
 `src/interactions.ts` içindeki hedef listesine konum, yarıçap ve eylem ekle. Taşınabilir eşya için `PORTABLE` listesine türünü ve ipucunu yazmak yeter.
 

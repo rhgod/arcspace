@@ -2,7 +2,7 @@
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>arcspace</title>
     <meta name="description" content="Tarayıcıda gezilen, sıcak ve gerçekçi bir ofis." />
     <link
@@ -18,23 +18,34 @@
       <p id="lead">Ofis hazırlanıyor…</p>
       <div id="options">
         <div id="picker" role="radiogroup" aria-label="Karakterini seç"></div>
-        <ul id="keys">
+        <ul class="keys for-touch">
+          <li><b>Sol yarı</b> kaydır: yürü, uzağa it: koş</li>
+          <li><b>Sağ yarı</b> kaydır: etrafına bak</li>
+          <li><b>Eşyaya dokun</b> kullan</li>
+        </ul>
+        <ul class="keys for-mouse">
           <li><kbd>WASD</kbd> yürü</li>
           <li><kbd>Shift</kbd> koş</li>
           <li><kbd>E</kbd> ya da tık: kullan</li>
           <li><kbd>V</kbd> bakış açısı</li>
         </ul>
-        <label id="speed">Fare hızı <input type="range" min="0.4" max="2" step="0.1" /></label>
+        <label id="speed">Bakış hızı <input type="range" min="0.4" max="2" step="0.1" /></label>
       </div>
       <button id="start" type="button" disabled>Ofise gir</button>
     </main>
 
     <div id="hud">
       <div id="reticle"></div>
-      <p id="prompt" hidden><kbd>E</kbd> <span></span></p>
+      <button id="prompt" type="button" hidden><kbd>E</kbd> <span></span></button>
       <p id="carry">Bırakmak için boş bir yere bak</p>
       <p id="unlocked">Etrafına bakmak için sahneye tıkla</p>
       <p id="speech" role="status" hidden></p>
+      <div id="stick"><i></i></div>
+      <div id="buttons">
+        <button id="menu-button" type="button">Menü</button>
+        <button id="view-button" type="button" aria-label="Bakış açısını değiştir"><span>POV</span></button>
+        <button id="stand-button" type="button">Kalk</button>
+      </div>
       <ul id="help">
         <li class="walking"><kbd>WASD</kbd> yürü</li>
         <li class="walking"><kbd>Shift</kbd> koş</li>

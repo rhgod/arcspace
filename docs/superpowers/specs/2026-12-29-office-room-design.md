@@ -3,8 +3,8 @@
 **Amaç:** Gerçek ofisin bir odasını tarayıcıda gezmek (görsel stil: [yarı gerçekçi ve sıcak](../../art-style.md)).
 
 **Hedefler:** WASD/Shift + fare, `V` ile POV ↔ 3. şahıs, duvar/mobilya çarpışması, GitHub Pages yayını.
-**Sonradan eklenenler:** eşya etkileşimi, masaya oturma ve bilgisayar masaüstü ([arayüz kuralları](../../ui-ux.md)).
-**Hedef dışı:** başka odalar, dokunmatik kontrol, mobil optimizasyon.
+**Sonradan eklenenler:** eşya etkileşimi, masaya oturma ve bilgisayar masaüstü, dokunmatik kontrol ve telefon düzeni ([arayüz kuralları](../../ui-ux.md)).
+**Hedef dışı:** başka odalar.
 **Gizlilik:** repo ve site herkese açık. Fotoğraflar, şirket adı/logosu, ekran içerikleri ve kişisel eşyalar eklenmez. Karakterler kişinin kendi isteğiyle ve onayladığı adla, stilize olarak eklenir.
 
 ## Yaklaşımlar

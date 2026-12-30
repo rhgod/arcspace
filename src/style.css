@@ -13,12 +13,15 @@ body {
   height: 100%;
   margin: 0;
   overflow: hidden;
+  overscroll-behavior: none;
   background: var(--cocoa);
 }
 #scene {
   display: block;
-  width: 100vw;
-  height: 100vh;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   touch-action: none;
 }
 h1,
@@ -53,7 +56,7 @@ kbd {
   display: grid;
   gap: 18px;
   width: min(372px, calc(100vw - 32px));
-  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   padding: 26px;
   overflow: auto;
   border-radius: 24px;
@@ -132,12 +135,24 @@ h1 {
     inset 0 0 0 4px var(--amber),
     inset 0 0 0 7px var(--cocoa);
 }
-#keys {
+.keys {
   display: grid;
   grid-template-columns: auto auto;
   justify-content: space-between;
   gap: 8px 16px;
   font-size: 15px;
+}
+#picker,
+#intro {
+  overscroll-behavior: contain;
+}
+.for-touch,
+.touch .for-mouse {
+  display: none;
+}
+.touch .for-touch {
+  display: grid;
+  grid-template-columns: 1fr;
 }
 #speed {
   display: flex;
@@ -223,6 +238,9 @@ h1 {
 }
 #prompt {
   top: calc(50% + 28px);
+  border: 0;
+  color: inherit;
+  font: inherit;
   font-weight: 600;
 }
 #prompt kbd {
@@ -268,6 +286,78 @@ body:not(.seated) #help .sitting {
   display: none;
 }
 
+/* Dokunmatik: solda yürüme kolu, sağ altta eylem, üstte düğmeler */
+#stick,
+#buttons {
+  display: none;
+}
+.touch #help,
+.touch #unlocked,
+.touch #prompt kbd {
+  display: none;
+}
+.touch #hud {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.touch #hud button {
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(58 40 32 / 0.86);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.touch #hud #prompt {
+  inset: auto calc(20px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) auto;
+  max-width: 55vw;
+  min-height: 60px;
+  translate: none;
+  border-radius: 999px;
+  background: var(--amber);
+  color: var(--on-amber);
+  font-size: 17px;
+}
+.touch #carry {
+  white-space: nowrap;
+  top: calc(76px + env(safe-area-inset-top));
+  bottom: auto;
+}
+.touch #buttons {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  left: calc(12px + env(safe-area-inset-left));
+  display: flex;
+  gap: 8px;
+}
+body:not(.seated) #stand-button {
+  display: none;
+}
+.touch #stick {
+  position: absolute;
+  left: calc(86px + env(safe-area-inset-left));
+  top: calc(100% - 92px - env(safe-area-inset-bottom));
+  display: block;
+  width: 112px;
+  height: 112px;
+  translate: -50% -50%;
+  border: 2px solid rgb(255 255 255 / 0.75);
+  border-radius: 50%;
+  background: rgb(58 40 32 / 0.35);
+  opacity: 0.55;
+}
+#stick i {
+  position: absolute;
+  inset: 30px;
+  border-radius: 50%;
+  background: #fff;
+}
+
 @media (max-height: 640px) {
   #intro {
     gap: 12px;
@@ -275,6 +365,34 @@ body:not(.seated) #help .sitting {
   }
   #options {
     gap: 12px;
+  }
+}
+/* Yan tutulan telefon */
+@media (max-height: 480px) {
+  #intro {
+    left: calc(16px + env(safe-area-inset-left));
+    bottom: 12px;
+    max-height: calc(100dvh - 24px);
+    padding: 14px 18px;
+  }
+  #intro h1 {
+    font-size: 24px;
+  }
+  #lead {
+    display: none;
+  }
+  .loading #lead {
+    display: block;
+  }
+  #picker {
+    grid-template-columns: repeat(auto-fill, 72px);
+  }
+  .keys {
+    gap: 4px;
+    font-size: 14px;
+  }
+  #start {
+    padding: 11px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

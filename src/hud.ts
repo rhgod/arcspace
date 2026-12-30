@@ -8,7 +8,7 @@ export class Hud {
   private readonly prompt = find('#prompt');
   private readonly promptText = find('#prompt span');
   private readonly help = find('#help');
-  private readonly view = find('#view');
+  private readonly views = [find('#view'), find('#view-button span')];
   private readonly speech = find('#speech');
   private helpTimer = 0;
   private speechTimer = 0;
@@ -21,7 +21,7 @@ export class Hud {
   }
 
   setView(thirdPerson: boolean): void {
-    this.view.textContent = thirdPerson ? '3. şahıs' : 'POV';
+    for (const view of this.views) view.textContent = thirdPerson ? '3. şahıs' : 'POV';
   }
 
   setSeated(seated: boolean): void {

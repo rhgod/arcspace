@@ -336,3 +336,44 @@
 #desktop .plain:hover {
   background: #efe5d8;
 }
+
+/* Telefon: masaüstü bütün ekranı, pencereler bütün masaüstünü kaplar */
+#desktop.compact {
+  left: 0;
+  translate: none;
+}
+#desktop.compact nav {
+  display: flex;
+  flex-wrap: wrap;
+}
+#desktop.compact .window {
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  border-radius: 0;
+}
+#desktop.compact .window header button {
+  width: 44px;
+  height: 44px;
+}
+#desktop.compact footer {
+  gap: 10px;
+  padding: 6px calc(10px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom))
+    calc(10px + env(safe-area-inset-left));
+}
+#desktop.compact footer button {
+  min-height: 44px;
+  white-space: nowrap;
+}
+#desktop.compact .running {
+  overflow-x: auto;
+}
+#desktop.compact textarea {
+  font-size: 16px; /* küçüğünde iOS sayfayı yakınlaştırır */
+}
+.touch #desktop kbd {
+  display: none;
+}
+.touch #desktop .leave {
+  padding: 7px 14px;
+}

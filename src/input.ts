@@ -1,6 +1,11 @@
 import { clamp } from './collision';
 
-const MOVE_KEYS: Record<string, { forward: number; right: number }> = {
+export interface Move {
+  forward: number;
+  right: number;
+}
+
+const MOVE_KEYS: Record<string, Move> = {
   KeyW: { forward: 1, right: 0 },
   ArrowUp: { forward: 1, right: 0 },
   KeyS: { forward: -1, right: 0 },
@@ -10,15 +15,21 @@ const MOVE_KEYS: Record<string, { forward: number; right: number }> = {
   KeyA: { forward: 0, right: -1 },
   ArrowLeft: { forward: 0, right: -1 },
 };
-const SENSITIVITY = 0.0023;
+/** Farenin bir pikselde çevirdiği açı (rad). */
+const MOUSE_SPEED = 0.0023;
 const MAX_PITCH = 1.3;
 
-/** Klavye ve bakış. Fare kilidi alınamazsa basılı tutup sürükleyerek bakılır. */
+/** Yürüyüş ve bakış; klavye, fare ve `TouchControls` buradan geçer. Fare kilidi alınamazsa basılı tutup sürükleyerek bakılır. */
 export class Input {
   yaw = 0;
   pitch = 0;
-  /** Fare hızı çarpanı. */
+  /** Bakış hızı çarpanı. */
   sensitivity = 1;
+  /** Parmakla oynanıyor; fare kilidi istenmez. */
+  touch = false;
+  /** Ekrandaki yürüme kolu; bırakılınca `null`. */
+  stick: Move | null = null;
+  stickRunning = false;
   onToggleView = () => {};
   onInteract = () => {};
   onToggleHelp = () => {};
@@ -32,7 +43,7 @@ export class Input {
   constructor(private element: HTMLElement) {
     addEventListener('keydown', this.onKeyDown);
     addEventListener('keyup', this.onKeyUp);
-    addEventListener('blur', () => this.held.clear());
+    addEventListener('blur', () => this.release());
     addEventListener('pointermove', this.onPointerMove);
     document.addEventListener('pointerlockchange', () => {
       this.onLockChange(this.locked);
@@ -51,10 +62,14 @@ export class Input {
     void this.lockPointer();
   }
 
+  pause(): void {
+    this.setActive(false);
+  }
+
   /** Fareyi serbest bırakır; `resume` çağrılana dek tuşlar oyuna gitmez. */
   suspend(): void {
     this.suspended = true;
-    this.held.clear();
+    this.release();
     if (this.locked) document.exitPointerLock();
   }
 
@@ -63,11 +78,13 @@ export class Input {
     void this.lockPointer();
   }
 
-  private get listening(): boolean {
+  /** Tuşlar ve parmaklar şu an oyunu mu yönetiyor? */
+  get listening(): boolean {
     return this.active && !this.suspended;
   }
 
-  get move(): { forward: number; right: number } {
+  get move(): Move {
+    if (this.stick) return this.stick;
     const move = { forward: 0, right: 0 };
     for (const code of this.held) {
       move.forward += MOVE_KEYS[code]?.forward ?? 0;
@@ -77,14 +94,27 @@ export class Input {
   }
 
   get running(): boolean {
-    return this.held.has('ShiftLeft') || this.held.has('ShiftRight');
+    return this.stickRunning || this.held.has('ShiftLeft') || this.held.has('ShiftRight');
   }
 
   private get locked(): boolean {
     return document.pointerLockElement === this.element;
   }
 
+  /** Bakışı sağa ve aşağı doğru, radyan cinsinden çevirir. */
+  turn(right: number, down: number): void {
+    this.yaw -= right * this.sensitivity;
+    this.pitch = clamp(this.pitch - down * this.sensitivity, -MAX_PITCH, MAX_PITCH);
+  }
+
+  private release(): void {
+    this.held.clear();
+    this.stick = null;
+    this.stickRunning = false;
+  }
+
   private async lockPointer(): Promise<void> {
+    if (this.touch) return;
     try {
       await this.element.requestPointerLock();
     } catch {
@@ -96,7 +126,7 @@ export class Input {
   private setActive(active: boolean): void {
     if (this.active === active) return;
     this.active = active;
-    this.held.clear();
+    this.release();
     this.onActiveChange(active);
   }
 
@@ -106,7 +136,7 @@ export class Input {
     if (e.metaKey) this.held.clear();
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-    if (e.code === 'Escape') this.setActive(false);
+    if (e.code === 'Escape') this.pause();
     else if (e.code === 'KeyV' && !e.repeat) this.onToggleView();
     else if (e.code === 'KeyE' && !e.repeat) this.onInteract();
     else if (e.code === 'KeyH' && !e.repeat) this.onToggleHelp();
@@ -121,9 +151,7 @@ export class Input {
   };
 
   private onPointerMove = (e: PointerEvent): void => {
-    if (!this.listening || (!this.locked && e.buttons === 0)) return;
-    const speed = SENSITIVITY * this.sensitivity;
-    this.yaw -= e.movementX * speed;
-    this.pitch = clamp(this.pitch - e.movementY * speed, -MAX_PITCH, MAX_PITCH);
+    if (!this.listening || this.touch || (!this.locked && e.buttons === 0)) return;
+    this.turn(e.movementX * MOUSE_SPEED, e.movementY * MOUSE_SPEED);
   };
 }

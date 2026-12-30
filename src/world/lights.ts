@@ -13,6 +13,7 @@ export class Lights {
   private readonly ambient = new THREE.HemisphereLight('#fff9f1', '#efe4d6', 2.5);
   private readonly shadows: THREE.DirectionalLightShadow[];
   private next = 0;
+  private frame = 0;
 
   constructor() {
     const sun = shadowLight('#ffd3a0', 4.4, 2048);
@@ -42,8 +43,9 @@ export class Lights {
     this.ambient.intensity *= AMBIENT_AFTER_CAPTURE;
   }
 
-  /** Oda durağan; gölgeler yalnızca karakter için, her karede bir ışık sırayla yenilenir. */
-  update(): void {
+  /** Oda durağan; gölgeler yalnızca karakter için, `interval` karede bir ışık sırayla yenilenir. */
+  update(interval: number): void {
+    if (++this.frame % interval !== 0) return;
     this.shadows[this.next].needsUpdate = true;
     this.next = (this.next + 1) % this.shadows.length;
   }

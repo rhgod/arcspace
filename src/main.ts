@@ -9,8 +9,9 @@ import { SPAWN, STAGE, seats } from './layout';
 import { TILE_COLORS, buildPicker } from './picker';
 import { Picture } from './picture';
 import { Player, type Pose } from './player';
-import { AutoQuality } from './quality';
+import { AutoQuality, PHONE_LEVEL } from './quality';
 import { load, save } from './storage';
+import { TouchControls } from './touch';
 import { View } from './view';
 import { Television } from './world/appliances';
 import { Cast } from './world/cast';
@@ -21,6 +22,8 @@ import { buildRoom } from './world/room';
 
 const MAX_PIXEL_RATIO = 2;
 const ON_STAGE: Pose = { position: STAGE, facing: STAGE.yaw, speed: 0 };
+/** Kısa kenarı bundan küçük ekranda masaüstü monitöre sığmaz, bütün ekranı kaplar (px). */
+const PHONE_SIDE = 560;
 const MAX_FRAME_SECONDS = 0.05; // sekme arkadan dönünce oyuncu sıçramasın
 
 const canvas = find<HTMLCanvasElement>('#scene');
@@ -102,6 +105,12 @@ function run(renderer: THREE.WebGLRenderer): void {
     computer.display.material = furniture.wallpapers[index];
     computer.display.visible = true;
   };
+  const desktopFrame = (display: THREE.Mesh) => {
+    if (Math.min(innerWidth, innerHeight) >= PHONE_SIDE) return view.frameOf(display, innerHeight);
+    // Klavye açılınca görünen alan daralır; masaüstü üstünde kalır.
+    const { width, height, offsetTop: top } = visualViewport!;
+    return { width, height, top };
+  };
   const showDesktop = ({ seat, display }: Workstation) => {
     const colleagues = seats().flatMap(({ id }): [string, string][] => {
       const colleague = cast.occupant(id);
@@ -113,7 +122,7 @@ function run(renderer: THREE.WebGLRenderer): void {
         seatId: seat.id,
         colleagues: new Map(colleagues),
       },
-      view.frameOf(display!, innerHeight),
+      desktopFrame(display!),
     );
   };
 
@@ -133,6 +142,15 @@ function run(renderer: THREE.WebGLRenderer): void {
   input.onLockChange = (locked) => document.body.classList.toggle('unlocked', !locked);
   input.onInteract = () => interactions.current?.run();
   input.onToggleHelp = () => hud.toggleHelp();
+  new TouchControls(canvas, input, (x, y) => {
+    if (view.gliding) return;
+    interactions.update(view.ray((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2));
+    interactions.current?.run();
+  });
+  find('#prompt').addEventListener('click', () => interactions.current?.run());
+  find('#menu-button').addEventListener('click', () => input.pause());
+  find('#view-button').addEventListener('click', () => input.onToggleView());
+  find('#stand-button').addEventListener('click', () => interactions.stand());
   input.onToggleView = () => {
     view.toggle();
     if (!player.seat) player.facing = input.yaw;
@@ -151,13 +169,18 @@ function run(renderer: THREE.WebGLRenderer): void {
   });
 
   const picture = new Picture(renderer);
-  const quality = new AutoQuality();
+  const quality = new AutoQuality(input.touch ? PHONE_LEVEL : 0);
   const resize = () => {
     picture.resize(innerWidth, innerHeight, Math.min(devicePixelRatio, MAX_PIXEL_RATIO), quality.current);
     view.resize(innerWidth, innerHeight);
-    if (computer?.display) desktop.place(view.frameOf(computer.display, innerHeight));
+    placeDesktop();
+  };
+  const placeDesktop = () => {
+    if (computer?.display) desktop.place(desktopFrame(computer.display));
   };
   addEventListener('resize', resize);
+  visualViewport?.addEventListener('resize', placeDesktop);
+  visualViewport?.addEventListener('scroll', placeDesktop);
   resize();
 
   const play = (dt: number) => {
@@ -170,7 +193,7 @@ function run(renderer: THREE.WebGLRenderer): void {
     } else {
       view.update(dt, input, player.eye);
       if (view.gliding) interactions.pause();
-      else interactions.update(view.ray);
+      else interactions.update(view.ray());
     }
     const { carrying, current } = interactions;
     hud.setPrompt(current?.label ?? null);
@@ -197,15 +220,15 @@ function run(renderer: THREE.WebGLRenderer): void {
       root.visible = visible;
       lights.refresh();
     } else if (visible) {
-      lights.update();
+      lights.update(quality.current.shadowInterval);
     }
     picture.render(scene, view.camera);
   });
 
   document.body.classList.remove('loading');
-  lead.textContent = matchMedia('(pointer: coarse)').matches
-    ? 'Ofiste gezmek için klavye ve fare gerekiyor.'
-    : 'Karakterini seç, ofiste dolaş, bir masaya otur.';
+  lead.textContent = 'Karakterini seç, ofiste dolaş, bir masaya otur.';
+  // Telefon arka plandaki sayfanın ekran kartı belleğini boşaltabilir; oda baştan kurulur.
+  canvas.addEventListener('webglcontextrestored', () => location.reload());
   startButton.disabled = false;
   startButton.focus();
 

@@ -9,10 +9,11 @@ interface User {
   portrait: string;
 }
 
-/** Masaüstünün penceredeki ölçüsü (px); her zaman ortadadır. */
+/** Masaüstünün sayfadaki ölçüsü (px). Monitörün üstünde ortalanır; `top` verilirse ekranı kaplar. */
 interface Frame {
   width: number;
   height: number;
+  top?: number;
 }
 
 interface Session {
@@ -87,7 +88,9 @@ export class Desktop {
     this.root.hidden = true;
   }
 
-  place({ width, height }: Frame): void {
+  place({ width, height, top }: Frame): void {
+    this.root.classList.toggle('compact', top !== undefined);
+    this.root.style.top = top === undefined ? '' : `${top}px`;
     this.root.style.width = `${width}px`;
     this.root.style.height = `${height}px`;
     for (const { window } of this.open.values()) window.stayInside();

@@ -16,6 +16,6 @@ ArcSpace'in her yeni odası, eşyası ve karakteri bu stile uyar. Low-poly ve ar
 - **Son dokunuş:** `Picture` (`src/picture.ts`) köşe gölgesi ve ton eşleme ekler. Görüntüyü yumuşatan veya bozan filtre kullanılmaz.
 
 ## Performans
-- `AutoQuality` (`src/quality.ts`) tam çözünürlükte başlar, bilgisayar 50 FPS'in altında kalırsa kademe düşürür.
+- `AutoQuality` (`src/quality.ts`) tam çözünürlükte başlar, cihaz 50 FPS'in altında kalırsa kademe düşürür. Telefon `PHONE_LEVEL` kademesinden başlar.
 - Bütün sahne yaklaşık 550 bin üçgen. Çok tekrarlanan eşya (sandalye 28 kez) en pahalısıdır; ona parça eklerken say.
 - Gölgeler yalnızca karakter görünürken, sırayla yenilenir. Hareketli yeni bir nesne gölge düşürecekse `Lights.update()` onun için de çağrılmalı.
