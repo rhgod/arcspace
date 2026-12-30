@@ -11,6 +11,7 @@ interface Member {
 
 export interface Colleague {
   name: string;
+  pitch: number;
   character: Character;
 }
 
@@ -44,7 +45,8 @@ export class Cast {
   occupant(seatId: string): Colleague | undefined {
     const index = this.members.findIndex(({ seat }) => seat.id === seatId);
     if (index < 0 || index === this.selected) return undefined;
-    return { name: PEOPLE[index].name, character: this.members[index].character };
+    const { name, pitch } = PEOPLE[index];
+    return { name, pitch, character: this.members[index].character };
   }
 
   select(index: number): void {

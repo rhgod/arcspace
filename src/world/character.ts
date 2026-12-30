@@ -22,6 +22,7 @@ const SEATED_HIP = 0.525;
 const SEATED_BACK = 0.09;
 const ATTENTION_SECONDS = 3;
 const MAX_HEAD_TURN = 1.2;
+const ABOVE_HEAD = new THREE.Vector3(0, 0.27, 0);
 
 /** Eklemli uzuv: `root` kalça ya da omuz, `joint` diz ya da dirsek. */
 interface Limb {
@@ -34,6 +35,8 @@ export class Character {
   readonly root = new THREE.Group();
   /** Sağ elinde eşya var; ön kolunu kaldırır. */
   carrying = false;
+  /** Konuşurken başı hafifçe sallanır. */
+  talking = false;
   private readonly legs: Limb[] = [];
   private readonly arms: Limb[] = [];
   private readonly body = new THREE.Group();
@@ -97,6 +100,7 @@ export class Character {
     this.shadow.visible = false; // sandalyenin gölgesi yeter
 
     this.time += dt;
+    this.swing = 0;
     this.body.position.set(0, SEATED_HIP - HIP + this.breath, SEATED_BACK);
     this.body.rotation.x = 0;
     [-1, 1].forEach((side, i) => {
@@ -111,10 +115,21 @@ export class Character {
     const glance = Math.max(0, Math.sin(this.time * 0.35) - 0.6) * 1.1;
     const turn = this.attentionAngle(dt, chair) ?? glance * Math.sin(this.time * 0.11);
     const { rotation } = this.head;
-    rotation.set(-0.1, rotation.y + (turn - rotation.y) * Math.min(1, dt * 6), 0);
+    const nod = this.talking ? Math.sin(this.time * 13) * 0.05 : 0;
+    rotation.set(-0.1 + nod, rotation.y + (turn - rotation.y) * Math.min(1, dt * 6), 0);
   }
 
-  /** Otururken birkaç saniye verilen noktaya bakar. */
+  /** Adım atıyor ya da durmak üzere; gölgesi yalnızca o zaman değişir. */
+  get moving(): boolean {
+    return this.swing > 0.005;
+  }
+
+  /** Başın biraz üstündeki nokta; `point` içine yazılır. */
+  aboveHead(point: THREE.Vector3): THREE.Vector3 {
+    return this.head.getWorldPosition(point).add(ABOVE_HEAD);
+  }
+
+  /** Otururken birkaç saniye verilen noktaya bakar; konuşuyorsa sözü bitene dek. */
   lookAt(target: Vec2): void {
     this.attention = { target: { ...target }, left: ATTENTION_SECONDS };
   }
@@ -122,7 +137,7 @@ export class Character {
   private attentionAngle(dt: number, chair: ChairPose): number | null {
     if (!this.attention) return null;
     const { target } = this.attention;
-    this.attention.left -= dt;
+    if (!this.talking) this.attention.left -= dt;
     if (this.attention.left <= 0) this.attention = null;
     const toTarget = Math.atan2(chair.x - target.x, chair.z - target.z);
     return clamp(shortestAngle(chair.yaw, toTarget), -MAX_HEAD_TURN, MAX_HEAD_TURN);

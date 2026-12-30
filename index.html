@@ -29,7 +29,10 @@
           <li><kbd>E</kbd> ya da tık: kullan</li>
           <li><kbd>V</kbd> bakış açısı</li>
         </ul>
-        <label id="speed">Bakış hızı <input type="range" min="0.4" max="2" step="0.1" /></label>
+        <label class="slider"
+          >Bakış hızı <input id="speed" type="range" min="0.4" max="2" step="0.1"
+        /></label>
+        <label class="slider">Ses <input id="volume" type="range" min="0" max="1" step="0.1" /></label>
       </div>
       <button id="start" type="button" disabled>Ofise gir</button>
     </main>
@@ -39,7 +42,10 @@
       <button id="prompt" type="button" hidden><kbd>E</kbd> <span></span></button>
       <p id="carry">Bırakmak için boş bir yere bak</p>
       <p id="unlocked">Etrafına bakmak için sahneye tıkla</p>
-      <p id="speech" role="status" hidden></p>
+      <div id="speech" role="status" hidden>
+        <b></b>
+        <p><span></span><i></i></p>
+      </div>
       <div id="stick"><i></i></div>
       <div id="buttons">
         <button id="menu-button" type="button">Menü</button>

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { finished, type Finish } from './surface';
 
@@ -106,10 +106,11 @@ export class Kit {
     position: Triple = [0, 0, 0],
     rotation: Triple = [0, 0, 0],
   ): this {
-    const part = source.index ? source.toNonIndexed() : source;
-    for (const name of Object.keys(part.attributes)) {
-      if (name !== 'position' && name !== 'normal') part.deleteAttribute(name);
+    for (const name of Object.keys(source.attributes)) {
+      if (name !== 'position' && name !== 'normal') source.deleteAttribute(name);
     }
+    // Komşu üçgenler köşelerini paylaşır; ekran kartı her köşeyi bir kez işler.
+    const part = source.index ? source : mergeVertices(source);
     part.setAttribute('grain', grainOf(part));
     part.applyMatrix4(
       new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...rotation)).setPosition(...position),

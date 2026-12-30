@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   BENCHES,
   DESK,
-  DESK_DECOR,
   DESK_LAMPS,
   DOOR,
   DOORS,
@@ -10,6 +9,7 @@ import {
   ROOM,
   RUG,
   SPAWN,
+  UNDER_DESK,
   colliders,
   seats,
 } from '../src/layout';
@@ -46,12 +46,9 @@ describe('yerleşim', () => {
     expect(DOORS[2].z).toBeGreaterThan(DOORS[1].z);
   });
 
-  it('masa lambaları var olan ve başka süs taşımayan masalarda', () => {
+  it('masa lambaları ve masa altındaki çantalar var olan masalarda', () => {
     const ids = seats().map((s) => s.id);
-    for (const id of DESK_LAMPS) {
-      expect(ids).toContain(id);
-      expect(DESK_DECOR[id], id).toBeUndefined();
-    }
+    for (const id of [...DESK_LAMPS, ...Object.keys(UNDER_DESK)]) expect(ids).toContain(id);
   });
 
   it('halı hiçbir masanın altına girmiyor', () => {

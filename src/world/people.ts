@@ -17,6 +17,8 @@ interface Person {
   name: string;
   /** Seçilmediğinde oturduğu koltuk (`layout.ts`). */
   seat: string;
+  /** Mırıltısının perdesi (Hz); düşük değer kalın, yüksek değer ince ses. */
+  pitch: number;
   look: Look;
 }
 
@@ -26,6 +28,7 @@ export const PEOPLE: Person[] = [
     id: 'evrim',
     name: 'Evrim',
     seat: 'DW1',
+    pitch: 210,
     look: {
       skin: COLOR.skinLight,
       hair: { style: 'curtain', color: COLOR.hairDark },
@@ -40,6 +43,7 @@ export const PEOPLE: Person[] = [
     id: 'misafir',
     name: 'Misafir',
     seat: 'AE3',
+    pitch: 280,
     look: {
       skin: COLOR.skin,
       hair: { style: 'swept', color: COLOR.hair },

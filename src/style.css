@@ -154,13 +154,13 @@ h1 {
   display: grid;
   grid-template-columns: 1fr;
 }
-#speed {
+.slider {
   display: flex;
   align-items: center;
   gap: 14px;
   font-size: 15px;
 }
-#speed input {
+.slider input {
   flex: 1;
   height: 24px;
   margin: 0;
@@ -185,7 +185,7 @@ h1 {
   cursor: progress;
 }
 #start:focus-visible,
-#speed input:focus-visible {
+.slider input:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
 }
@@ -226,8 +226,7 @@ h1 {
 }
 #prompt,
 #carry,
-#unlocked,
-#speech {
+#unlocked {
   position: absolute;
   left: 50%;
   max-width: calc(100vw - 32px);
@@ -262,12 +261,50 @@ h1 {
 .unlocked #unlocked {
   display: block;
 }
+/* Konuşma balonu; yerini ve kuyruğunun kaymasını (--tail) `speech.ts` verir */
 #speech {
-  top: 22%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 24px));
+  padding: 18px 20px 14px;
+  border-radius: 26px;
   background: #fff8ec;
+  box-shadow: 0 6px 18px rgb(40 18 10 / 0.3);
   color: var(--on-amber);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
+  line-height: 1.35;
+}
+#speech b {
+  position: absolute;
+  top: -14px;
+  left: 16px;
+  padding: 3px 13px;
+  border-radius: 999px;
+  background: #a5364a;
+  color: #fff;
+  font-size: 14px;
+  rotate: -3deg;
+}
+/* Henüz söylenmeyen harfler yerini tutar; balon yazdıkça büyümez */
+#speech i {
+  opacity: 0;
+  font-style: normal;
+}
+#speech::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 2px);
+  left: calc(50% + var(--tail, 0px));
+  translate: -50% 0;
+  border: 11px solid transparent;
+  border-top: 14px solid #fff8ec;
+  border-bottom: 0;
+}
+#speech.away::after {
+  display: none;
 }
 #help {
   position: absolute;

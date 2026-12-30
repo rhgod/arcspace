@@ -209,8 +209,8 @@ export const SILL_HELMET = { x: 6.6, z: 0.17 };
 export const COAT_RACK = { x: EAST - 0.55, z: 1.95 };
 export const FLOOR_BACKPACK = { x: EAST - 0.48, z: 4.4, yaw: 1.3 };
 
-/** Ekipman yerine tek bir eşyanın durduğu masalar. */
-export const DESK_DECOR: Record<string, 'backpack' | 'bag'> = {
+/** Altında çanta duran masalar. */
+export const UNDER_DESK: Record<string, 'backpack' | 'bag'> = {
   AW3: 'backpack',
   CE2: 'bag',
 };

@@ -8,20 +8,8 @@ import { COLOR, Kit, type Triple } from './kit';
 type MonitorVariant = 'silver' | 'webcam' | 'plain';
 type LaptopVariant = 'silver' | 'black';
 
-/** Bilgisayar ekranının gövdeye göre yeri ve ölçüsü. */
-export interface Screen {
-  width: number;
-  height: number;
-  position: Triple;
-  tilt: number;
-}
-export const MONITOR_SCREEN: Screen = { width: 0.58, height: 0.32, position: [0, 0.342, 0.019], tilt: 0 };
-export const LAPTOP_SCREEN: Screen = {
-  width: 0.306,
-  height: 0.182,
-  position: [0, 0.1178, -0.1352],
-  tilt: -0.28,
-};
+/** Monitör ekranının gövdeye göre yeri ve ölçüsü. */
+export const MONITOR_SCREEN = { width: 0.58, height: 0.32, position: [0, 0.342, 0.019] as Triple };
 
 const SILVER = '#c3c5c8';
 const KEY = '#3a3c40';

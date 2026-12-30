@@ -35,7 +35,16 @@ const PORTABLE: Record<string, string> = {
 };
 /** Taşınmayan ama masada yer kaplayanlar. */
 const FIXED = ['monitor', 'laptop', 'keyboard', 'mouse', 'lamp'];
-const GREETINGS = ['Selam!', 'Kolay gelsin!', 'Kahve molası mı?', 'Az kaldı, bitiyor!'];
+const GREETINGS = [
+  'Selam! Hoş geldin.',
+  'Kolay gelsin!',
+  'Kahve molası mı, ben de geleyim mi?',
+  'Az kaldı, bitiyor… Galiba.',
+  'Bugün ofis ne kadar güneşli, değil mi?',
+  'Bitkileri sulayan oldu mu?',
+  'Bir dakika, şunu kaydedeyim. Tamam!',
+  'Öğlen ne yiyoruz?',
+];
 
 interface InteractionEvents {
   /** Oda değişti; gölgeler yenilenmeli. */
@@ -43,7 +52,7 @@ interface InteractionEvents {
   onSit(workstation: Workstation): void;
   onStand(): void;
   onUseComputer(workstation: Workstation): void;
-  onSay(text: string): void;
+  onSay(speaker: Colleague, text: string): void;
 }
 
 /** Oyuncunun baktığı eşyayı bulur ve onunla yapılacak işi yürütür. */
@@ -130,7 +139,7 @@ export class Interactions {
     const { seat, display } = workstation;
     const { x, z } = seat.chair;
     const sit = { label: 'Otur', run: () => this.sit(workstation) };
-    const targets: Target[] = [
+    return [
       {
         position: () => ({ x, y: this.cast.occupant(seat.id) ? 1.05 : 0.7, z }),
         radius: 0.36,
@@ -140,9 +149,7 @@ export class Interactions {
           return this.seated === workstation ? null : sit;
         },
       },
-    ];
-    if (display) {
-      targets.push({
+      {
         position: worldPosition(display),
         radius: display.scale.x / 2,
         action: () => {
@@ -152,9 +159,8 @@ export class Interactions {
           if (this.seated !== workstation) return sit;
           return { label: 'Bilgisayarı kullan', run: () => this.events.onUseComputer(workstation) };
         },
-      });
-    }
-    return targets;
+      },
+    ];
   }
 
   private sit(workstation: Workstation): void {
@@ -168,9 +174,9 @@ export class Interactions {
     this.events.onChange();
   }
 
-  private greet({ name, character }: Colleague): void {
-    character.lookAt(this.player.eye);
-    this.events.onSay(`${name}: ${GREETINGS[this.greetings++ % GREETINGS.length]}`);
+  private greet(colleague: Colleague): void {
+    colleague.character.lookAt(this.player.eye);
+    this.events.onSay(colleague, GREETINGS[this.greetings++ % GREETINGS.length]);
   }
 
   private take(prop: THREE.Mesh): void {

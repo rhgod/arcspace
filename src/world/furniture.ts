@@ -3,12 +3,12 @@ import {
   BENCHES,
   COAT_RACK,
   DESK,
-  DESK_DECOR,
   DESK_LAMPS,
   FLOOR_BACKPACK,
   PLANT,
   SILL_HELMET,
   SILL_PLANTS,
+  UNDER_DESK,
   WINDOW,
   ceilingHeightAt,
   rand,
@@ -20,13 +20,14 @@ import { COLOR, surface, type Kit, type Triple } from './kit';
 import * as model from './models';
 import { WALLPAPER_COUNT, wallpaperTexture } from './textures';
 
+const BAGS = { backpack: model.backpack, bag: model.bag };
 const geometries = new Map<string, THREE.BufferGeometry>();
 
-/** Oturulan yer: sandalye ve varsa bilgisayarın ekranı. */
+/** Oturulan yer: sandalye ve monitörün ekranı. */
 export interface Workstation {
   seat: Seat;
   chair: THREE.Mesh;
-  display?: THREE.Mesh;
+  display: THREE.Mesh;
 }
 
 export interface Furniture {
@@ -101,63 +102,48 @@ function station(seat: Seat, wallpapers: THREE.Material[]): Station {
   group.rotation.y = seat.yaw;
   group.add(item('desk', model.desk, [0, 0, 0]));
 
-  const decor = DESK_DECOR[seat.id];
-  if (decor) group.add(item(decor, model[decor], [0, DESK.height, 0.05], 0.4));
-  const display = decor ? undefined : screen(wallpapers[seat.index % wallpapers.length]);
-  if (display) group.add(...equipment(seat.index, display));
+  const bag = UNDER_DESK[seat.id];
+  if (bag) group.add(item(bag, BAGS[bag], [-0.42, 0, 0.08], 0.3));
+  const display = screen(wallpapers[seat.index % wallpapers.length]);
+  group.add(...equipment(seat.index, display));
   const lamp = DESK_LAMPS.includes(seat.id) ? new DeskLamp() : undefined;
   if (lamp) group.add(lamp);
   return { seat, chair: chair(seat), display, group, lamp };
 }
 
-/** Masadaki ekipman; koltuk numarasına göre hep aynı şekilde dağılır. `display` ana ekrana takılır. */
+/** Her masada monitör ve laptop vardır; türleri ve duruşları koltuk numarasına bağlıdır. `display` monitöre takılır. */
 function equipment(seatIndex: number, display: THREE.Mesh): THREE.Mesh[] {
   const r = (n: number) => rand(seatIndex * 13 + n);
   const top = DESK.height;
-  const items: THREE.Mesh[] = [];
 
-  const hasMonitor = r(1) > 0.14;
-  if (hasMonitor) {
-    const variant = r(2) > 0.7 ? 'silver' : r(3) > 0.55 ? 'webcam' : 'plain';
-    const yaw = (r(5) - 0.5) * 0.3;
-    const monitor = item(
-      'monitor',
-      () => model.monitor(variant),
-      [-0.16 + r(4) * 0.1, top, -0.16],
-      yaw,
-      variant,
-    );
-    display.visible = r(6) > 0.45;
-    attachDisplay(monitor, display, model.MONITOR_SCREEN);
-    items.push(
-      monitor,
-      item('keyboard', model.keyboard, [-0.12, top, 0.17], (r(7) - 0.5) * 0.15),
-      item('mouse', model.mouse, [0.24, top, 0.18]),
-    );
-  }
+  const variant = r(2) > 0.7 ? 'silver' : r(3) > 0.55 ? 'webcam' : 'plain';
+  const monitor = item(
+    'monitor',
+    () => model.monitor(variant),
+    [-0.16 + r(4) * 0.1, top, -0.16],
+    (r(5) - 0.5) * 0.3,
+    variant,
+  );
+  display.visible = r(6) > 0.45;
+  monitor.add(display);
 
-  const laptopVariant = r(9) > 0.5 ? 'silver' : 'black';
-  const laptop = () => model.laptop(laptopVariant);
-  if (!hasMonitor) {
-    const computer = item('laptop', laptop, [0, top, 0.02], 0, laptopVariant);
-    display.visible = false;
-    attachDisplay(computer, display, model.LAPTOP_SCREEN);
-    items.push(computer);
-  } else if (r(8) > 0.4) items.push(item('laptop', laptop, [0.46, top, -0.08], -0.35, laptopVariant));
-
+  const laptop = r(9) > 0.5 ? 'silver' : 'black';
+  const items = [
+    monitor,
+    item('keyboard', model.keyboard, [-0.12, top, 0.17], (r(7) - 0.5) * 0.15),
+    item('mouse', model.mouse, [0.24, top, 0.18]),
+    item('laptop', () => model.laptop(laptop), [0.47, top, -0.08], -0.35, laptop),
+  ];
   if (r(10) > 0.55) items.push(item('bottle', model.bottle, [-0.55, top, r(11) * 0.15]));
   else if (r(10) > 0.25) items.push(item('mug', model.mug, [-0.52, top, 0.12], r(11) * 6));
   return items;
 }
 
-/** Birim karelik ekran görüntüsü; ölçüsünü takıldığı bilgisayardan alır. */
+/** Monitörün ekran görüntüsü; birim kare, monitörün ölçüsüne getirilir. */
 function screen(wallpaper: THREE.Material): THREE.Mesh {
-  return new THREE.Mesh(new THREE.PlaneGeometry(), wallpaper);
-}
-
-function attachDisplay(computer: THREE.Mesh, display: THREE.Mesh, on: model.Screen): void {
-  display.scale.set(on.width, on.height, 1);
-  display.position.set(...on.position);
-  display.rotation.x = on.tilt;
-  computer.add(display);
+  const { width, height, position } = model.MONITOR_SCREEN;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(), wallpaper);
+  mesh.scale.set(width, height, 1);
+  mesh.position.set(...position);
+  return mesh;
 }

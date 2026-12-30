@@ -10,9 +10,11 @@ import { TILE_COLORS, buildPicker } from './picker';
 import { Picture } from './picture';
 import { Player, type Pose } from './player';
 import { AutoQuality, PHONE_LEVEL } from './quality';
+import { Speech } from './speech';
 import { load, save } from './storage';
 import { TouchControls } from './touch';
 import { View } from './view';
+import { Voice } from './voice';
 import { Television } from './world/appliances';
 import { Cast } from './world/cast';
 import { buildFurniture, type Workstation } from './world/furniture';
@@ -29,7 +31,17 @@ const MAX_FRAME_SECONDS = 0.05; // sekme arkadan dönünce oyuncu sıçramasın
 const canvas = find<HTMLCanvasElement>('#scene');
 const lead = find('#lead');
 const startButton = find<HTMLButtonElement>('#start');
-const speedSlider = find<HTMLInputElement>('#speed input');
+
+/** Kaydırıcıyı saklanan değerle başlatır; her değişikliği uygular ve saklar. */
+function bindSlider(selector: string, key: string, apply: (value: number) => void): void {
+  const slider = find<HTMLInputElement>(selector);
+  slider.valueAsNumber = load(key, 1);
+  apply(slider.valueAsNumber);
+  slider.addEventListener('input', () => {
+    apply(slider.valueAsNumber);
+    save(key, slider.valueAsNumber);
+  });
+}
 
 function createRenderer(): THREE.WebGLRenderer | null {
   try {
@@ -48,6 +60,8 @@ function run(renderer: THREE.WebGLRenderer): void {
   const cast = new Cast();
   const lights = new Lights();
   const hud = new Hud();
+  const voice = new Voice();
+  const speech = new Speech(voice);
   const furniture = buildFurniture();
   const television = new Television();
 
@@ -82,7 +96,7 @@ function run(renderer: THREE.WebGLRenderer): void {
       input.suspend();
       document.body.classList.add('computing');
     },
-    onSay: (text) => hud.say(text),
+    onSay: (speaker, text) => speech.say(speaker, text),
   });
 
   const portraits = cast.portraits(renderer, scene.environment, TILE_COLORS);
@@ -99,11 +113,14 @@ function run(renderer: THREE.WebGLRenderer): void {
       document.body.classList.remove('computing');
     },
   });
+  /** Masaüstü açıkken arkasındaki oda durağandır; yalnızca değişince yeniden çizilir. */
+  let roomStale = true;
   /** Bilgisayarın odadaki ekranı masaüstüyle aynı resmi gösterir. */
   const setWallpaper = (index: number) => {
-    if (!computer?.display) return;
+    if (!computer) return;
     computer.display.material = furniture.wallpapers[index];
     computer.display.visible = true;
+    roomStale = true;
   };
   const desktopFrame = (display: THREE.Mesh) => {
     if (Math.min(innerWidth, innerHeight) >= PHONE_SIDE) return view.frameOf(display, innerHeight);
@@ -122,11 +139,12 @@ function run(renderer: THREE.WebGLRenderer): void {
         seatId: seat.id,
         colleagues: new Map(colleagues),
       },
-      desktopFrame(display!),
+      desktopFrame(display),
     );
   };
 
   buildPicker(portraits, (index) => {
+    speech.stop();
     interactions.stand(); // yeni karakter eskisinin koltuğunda kalmasın
     cast.select(index);
     lights.refresh();
@@ -156,14 +174,11 @@ function run(renderer: THREE.WebGLRenderer): void {
     if (!player.seat) player.facing = input.yaw;
     hud.setView(view.thirdPerson);
   };
-  input.sensitivity = load('sensitivity', 1);
-  speedSlider.valueAsNumber = input.sensitivity;
-  speedSlider.addEventListener('input', () => {
-    input.sensitivity = speedSlider.valueAsNumber;
-    save('sensitivity', input.sensitivity);
-  });
+  bindSlider('#speed', 'sensitivity', (value) => (input.sensitivity = value));
+  bindSlider('#volume', 'volume', (value) => (voice.volume = value));
   startButton.addEventListener('click', () => {
     startButton.blur();
+    voice.wake();
     input.start();
     hud.showHelp();
   });
@@ -174,9 +189,10 @@ function run(renderer: THREE.WebGLRenderer): void {
     picture.resize(innerWidth, innerHeight, Math.min(devicePixelRatio, MAX_PIXEL_RATIO), quality.current);
     view.resize(innerWidth, innerHeight);
     placeDesktop();
+    roomStale = true;
   };
   const placeDesktop = () => {
-    if (computer?.display) desktop.place(desktopFrame(computer.display));
+    if (computer) desktop.place(desktopFrame(computer.display));
   };
   addEventListener('resize', resize);
   visualViewport?.addEventListener('resize', placeDesktop);
@@ -187,7 +203,7 @@ function run(renderer: THREE.WebGLRenderer): void {
     const { forward, right } = input.move;
     if (player.seat && (forward || right)) interactions.stand();
     player.update(dt, input);
-    if (computer?.display) {
+    if (computer) {
       view.focus(dt, computer.display);
       if (!view.gliding && !desktop.visible) showDesktop(computer);
     } else {
@@ -201,6 +217,7 @@ function run(renderer: THREE.WebGLRenderer): void {
     cast.player.carrying = carrying.item !== null;
     cast.update(dt, player, player.chair);
     carrying.hold(view.camera, player, view.thirdPerson);
+    speech.update(dt, view.camera);
   };
 
   const timer = new THREE.Timer();
@@ -219,9 +236,11 @@ function run(renderer: THREE.WebGLRenderer): void {
     if (root.visible !== visible) {
       root.visible = visible;
       lights.refresh();
-    } else if (visible) {
+    } else if (visible && cast.player.moving) {
       lights.update(quality.current.shadowInterval);
     }
+    if (desktop.visible && !roomStale) return;
+    roomStale = !desktop.visible;
     picture.render(scene, view.camera);
   });
 
@@ -235,7 +254,19 @@ function run(renderer: THREE.WebGLRenderer): void {
   // Tarayıcı konsolundan belirli bir noktaya gidip bakmak için.
   if (import.meta.env.DEV)
     Object.assign(window, {
-      arcspace: { player, view, input, cast, scene, renderer, picture, quality, lights, interactions },
+      arcspace: {
+        player,
+        view,
+        input,
+        cast,
+        scene,
+        renderer,
+        picture,
+        quality,
+        lights,
+        interactions,
+        speech,
+      },
     });
 }
 
